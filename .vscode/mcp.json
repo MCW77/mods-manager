@@ -2,6 +2,12 @@
   "servers": {
     "context-mode": {
       "command": "context-mode"
+    },
+    "gortex": {
+      "args": [
+        "mcp"
+      ],
+      "command": "gortex"
     }
   }
 }
