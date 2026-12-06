@@ -317,8 +317,8 @@ importers:
         specifier: 66.13.0
         version: 66.13.0
       '@unocss/preset-wind4':
-        specifier: ^66.13.0
-        version: 66.13.0
+        specifier: ^66.13.1
+        version: 66.13.1
       '@vitejs/plugin-react':
         specifier: ^6.3.1
         version: 6.3.1(@rolldown/plugin-babel@0.3.2(@babel/core@7.29.7)(@babel/runtime@7.29.7)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.49.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.0))(rolldown@1.2.16))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.49.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.0))
@@ -2554,9 +2554,6 @@ packages:
   '@unocss/core@66.13.1':
     resolution: {integrity: sha512-NhlpK9JeX/pJo+MXQ2bSnghE8n2kZnm8Y/suNCoo7RNdJpXA7NALYjH/b+TwLzfR6oHtBZGem3iu4+KZi022PA==}
 
-  '@unocss/extractor-arbitrary-variants@66.13.0':
-    resolution: {integrity: sha512-baREsiGmI92PyRiFIaicFMn+a2bwFXFHceDmoR8PdoqOZyhErPXWhLuWzohsx99PbgdyJp+NRUx1b1LXjvkS+w==}
-
   '@unocss/extractor-arbitrary-variants@66.13.1':
     resolution: {integrity: sha512-XFxUHf3hpz7tquhSwPiqCCgP8kW5gOPWPATPeAQpeLA6KeVnYnbcQffX54QaG7olJkIxl4fX3bitEJEJetzGeQ==}
 
@@ -2594,9 +2591,6 @@ packages:
 
   '@unocss/preset-wind3@66.13.1':
     resolution: {integrity: sha512-cG7uVT/5lehaCyPGNkNv34tjCpcRi8nu5MheYrWq6jDnA0iAzhZZ55oi8JRn7uJFWa8X2EUq9Ds0aAByulmx6g==}
-
-  '@unocss/preset-wind4@66.13.0':
-    resolution: {integrity: sha512-oNU6WepPZjYGSUW794ldL5ApG/jEyf61kdmdBqOUcprLJlAZq1+5DPMjjMQwW6pkz+hbAqrtrjDLM4yQlYID0w==}
 
   '@unocss/preset-wind4@66.13.1':
     resolution: {integrity: sha512-MQ2oP2ZQ32lxF5vbUZ99G+ToPjsBxsO14U0dFxsumsUPn0dIhFQClJjZrLc6Dww7A8izIOwktoizJsyVKyEBdw==}
@@ -6789,10 +6783,6 @@ snapshots:
       magic-string: 1.4.5
       unconfig: 7.5.0
 
-  '@unocss/extractor-arbitrary-variants@66.13.0':
-    dependencies:
-      '@unocss/core': 66.13.0
-
   '@unocss/extractor-arbitrary-variants@66.13.1':
     dependencies:
       '@unocss/core': 66.13.1
@@ -6863,12 +6853,6 @@ snapshots:
       '@unocss/core': 66.13.1
       '@unocss/preset-mini': 66.13.1
       '@unocss/rule-utils': 66.13.1
-
-  '@unocss/preset-wind4@66.13.0':
-    dependencies:
-      '@unocss/core': 66.13.0
-      '@unocss/extractor-arbitrary-variants': 66.13.0
-      '@unocss/rule-utils': 66.13.0
 
   '@unocss/preset-wind4@66.13.1':
     dependencies:
