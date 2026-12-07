@@ -1,4 +1,4 @@
-import { defineConfig, lazyPlugins } from "vite-plus";
+import { defineConfig, lazyPlugins, PluginOption } from "vite-plus";
 import UnoCSS from "unocss/vite";
 import react from "@vitejs/plugin-react";
 import babel from "@rolldown/plugin-babel";
@@ -104,7 +104,7 @@ export default defineConfig({
       analyzer({
         enabled: showAnalyzer,
       }),
-    ),
+    ) as PluginOption,
   ]),
   resolve: {
     alias: {
