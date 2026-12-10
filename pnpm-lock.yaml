@@ -314,8 +314,8 @@ importers:
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.3)
       '@unocss/preset-typography':
-        specifier: 66.13.1
-        version: 66.13.1
+        specifier: 66.14.0
+        version: 66.14.0
       '@unocss/preset-wind4':
         specifier: ^66.14.0
         version: 66.14.0
@@ -2548,9 +2548,6 @@ packages:
   '@unocss/config@66.14.0':
     resolution: {integrity: sha512-fiK7+Rl44FyGlBb1/pmmrZqIsLljZuXSnYasCs8HKESGV+OAIpXHlhohoP4K5Tev1jjRpSsaTA70hWkhrKwhnQ==}
 
-  '@unocss/core@66.13.1':
-    resolution: {integrity: sha512-NhlpK9JeX/pJo+MXQ2bSnghE8n2kZnm8Y/suNCoo7RNdJpXA7NALYjH/b+TwLzfR6oHtBZGem3iu4+KZi022PA==}
-
   '@unocss/core@66.14.0':
     resolution: {integrity: sha512-Lz0Th62QoE3GXBpiMQ2j4IibHFA+OIFkVkiuib4PXCQ2koYjspNXANYEBoCBgSHj321TTn41dd51ck3MwLPMaA==}
 
@@ -2576,9 +2573,6 @@ packages:
 
   '@unocss/preset-tagify@66.14.0':
     resolution: {integrity: sha512-mEflFPjsd+xxS4dokdNUaaz8SwxMSiv4cOVm7gFPnSua+keywGcfSbBHZjHthGvmYOznQBymEBYh8mqYK4gAbg==}
-
-  '@unocss/preset-typography@66.13.1':
-    resolution: {integrity: sha512-Qk0ismmD/4sjzmjw5OL/aWFL+rVQwZdMvqylsp4CBzVXoi4PXZEexLIkFaPbCHJJ8C3n3ZZ49XvNGQGZ0pDs6Q==}
 
   '@unocss/preset-typography@66.14.0':
     resolution: {integrity: sha512-8rk7dNhKjxwCfUNmAUPTQOzKj2P36OyaFOGSlowRWcGIBmntr5xnBtPw555F5vpY3aiIVDKr0yjiThD7bPvUOw==}
@@ -2608,9 +2602,6 @@ packages:
         optional: true
       rollup:
         optional: true
-
-  '@unocss/rule-utils@66.13.1':
-    resolution: {integrity: sha512-5RktZQCrmgKmDFd1T6Xs7tKtD82HQGTsT1jnaKX83ubARSyvTDwpPFVYBu3luAy7sPu1DFwLbbvn4A7OWxfwCA==}
 
   '@unocss/rule-utils@66.14.0':
     resolution: {integrity: sha512-cGbMuN9pAPCS77Hd4R9HOhPOaVaZspMC2rMTWiPaiO79oFVINdOS50JOkCie94tbIhWXb+cLH9CXr+LfGsCEqQ==}
@@ -6773,11 +6764,6 @@ snapshots:
       consola: 3.4.2
       unconfig: 7.5.0
 
-  '@unocss/core@66.13.1':
-    dependencies:
-      magic-string: 1.4.5
-      unconfig: 7.5.0
-
   '@unocss/core@66.14.0':
     dependencies:
       magic-string: 1.4.5
@@ -6828,11 +6814,6 @@ snapshots:
     dependencies:
       '@unocss/core': 66.14.0
 
-  '@unocss/preset-typography@66.13.1':
-    dependencies:
-      '@unocss/core': 66.13.1
-      '@unocss/rule-utils': 66.13.1
-
   '@unocss/preset-typography@66.14.0':
     dependencies:
       '@unocss/core': 66.14.0
@@ -6878,11 +6859,6 @@ snapshots:
     optionalDependencies:
       rolldown: 1.2.16
       rollup: 4.62.2
-
-  '@unocss/rule-utils@66.13.1':
-    dependencies:
-      '@unocss/core': 66.13.1
-      magic-string: 1.4.5
 
   '@unocss/rule-utils@66.14.0':
     dependencies:
