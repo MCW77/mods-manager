@@ -27,8 +27,8 @@ type Dialog = {
     contentStyle?: string;
   }) => void;
   showFlash: (
-    title: React.ReactNode,
-    description?: string,
+    title: (() => React.ReactNode) | React.ReactNode,
+    description?: (() => React.ReactNode) | React.ReactNode,
     actionLabel?: string,
     actionHandler?: () => void,
     type?: string,
@@ -90,7 +90,7 @@ export const dialog$: ObservableObject<Dialog> = observable({
     });
   },
   showFlash: (
-    title: React.ReactNode,
+    title: (() => React.ReactNode) | React.ReactNode,
     description = "",
     actionLabel = "",
     actionHandler: () => void = () => {},
