@@ -37,6 +37,17 @@ const ProfileAdder = ({ isAddingProfile$ }: ComponentProps) => {
   });
 
   const fetch = async (allycode: string): Promise<void> => {
+    dialog$.showFlash(
+      <>{t("hotutils.AllowLoginTitle")}</>,
+      <div className="flex flex-col gap-4">
+        <div>{t("hotutils.AllowLoginDescription1")}</div>
+        <div>{t("hotutils.AllowLoginDescription2")}</div>
+        <div>{t("hotutils.AllowLoginDescription3")}</div>
+      </div>,
+      "",
+      () => {},
+      "warning",
+    );
     const sessionId = await when(hotutils$.openHotUtilsSignIn());
     if (sessionId === "") {
       dialog$.showFlash(

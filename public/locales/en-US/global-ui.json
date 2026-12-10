@@ -21,6 +21,10 @@
     "SessionIdNotObtainedTitle": "HotUtils session ID was not obtained. Starting to fetch data without one.",
     "SessionIdNotObtainedDescription": "Either you closed the popup without signing in, or the popup was blocked by your browser. You can go to the hotutils settings to to retry this. If the popup was blocked, allow popups for this site first.",
     "SessionIdObtained": "HotUtils session ID obtained successfully.",
+    "AllowLoginTitle": "Allow HotUtils Login",
+    "AllowLoginDescription1": "Going through with the EAConnect sign-in will authorize HotUtils to log in to your EA account and fetch unequipped mods.",
+    "AllowLoginDescription2": "In theory Hotutils can do anything you can do in-game. If you don't authorize HotUtils each fetch only pulls your equipped mods.",
+    "AllowLoginDescription3": "Beware that HotUtils logging in to your account breaks an existing connection.",
     "Settings": "HotUtils settings"
   },
   "sidebar": {

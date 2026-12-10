@@ -21,6 +21,10 @@
     "SessionIdNotObtainedTitle": "HotUtils-Sitzungs-ID wurde nicht erhalten. Daten werden ohne diese abgerufen.",
     "SessionIdNotObtainedDescription": "Entweder haben Sie das Popup ohne Anmeldung geschlossen, oder das Popup wurde von Ihrem Browser blockiert. Sie können zu den HotUtils-Einstellungen gehen, um dies erneut zu versuchen. Wenn das Popup blockiert wurde, erlauben Sie zunächst Popups für diese Website.",
     "SessionIdObtained": "HotUtils-Sitzungs-ID erfolgreich erhalten.",
+    "AllowLoginTitle": "HotUtils-Anmeldung zulassen",
+    "AllowLoginDescription1": "Die Anmeldung über EAConnect autorisiert HotUtils, sich in Ihrem EA-Konto anzumelden und nicht ausgerüstete Mods abzurufen.",
+    "AllowLoginDescription2": "Theoretisch kann Hotutils alles tun, was Sie im Spiel tun können. Wenn Sie HotUtils nicht autorisieren, werden bei jedem Abruf nur Ihre ausgerüsteten Mods abgerufen.",
+    "AllowLoginDescription3": "Beachten Sie, dass die Anmeldung von HotUtils in Ihrem Konto eine bestehende Verbindung unterbricht.",
     "Settings": "HotUtils-Einstellungen"
   },
   "sidebar": {
