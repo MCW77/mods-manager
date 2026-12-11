@@ -79,6 +79,8 @@ export async function refreshPlayerData(
   const cleanedAllycode = cleanAllycode(allycode);
   let profile: FetchedGIMOProfile;
   let fullProfile: FetchedFullGIMOProfile;
+  let _datacrons: { updated: boolean; data: any };
+
   const messages: string[] = [];
   isBusy$.set(true);
   hotutils$.checkSubscriptionStatus();
@@ -144,9 +146,10 @@ export async function refreshPlayerData(
 
   // Then, fetch the player's data from HotUtils
   try {
-    [profile, fullProfile] = await Promise.all([
+    [profile, fullProfile, _datacrons] = await Promise.all([
       hotutils$.fetchProfile(cleanedAllycode),
       hotutils$.fetchFullProfile(cleanedAllycode),
+      datacrons$.fetchGamedata(),
     ]);
 
     // Process all of the data that's been collected

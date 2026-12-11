@@ -285,6 +285,46 @@ const datacrons$: ObservableObject<DatacronsObservable> = observable<DatacronsOb
     }
     datacrons$.datacronByIdForActiveAllycode.set(newDatacronById);
   },
+  fetchGamedata: async (savedVersion = null) => {
+    // 1. URL zusammenbauen (mit ?version=..., falls bereits Daten vorhanden sind)
+    const url = new URL("/api/datacrons", window.location.origin);
+    if (savedVersion) {
+      url.searchParams.set("version", savedVersion);
+    }
+
+    // 2. Request absenden (mit Timeout für eventuelle Railway Cold-Starts)
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 Sek.
+
+    try {
+      const response = await fetch(url.toString(), {
+        method: "GET",
+        signal: controller.signal,
+      });
+
+      // 3. Fall A: 304 Not Modified -> Keine neuen Daten, lokale Daten weiterverwenden
+      if (response.status === 304) {
+        return {
+          updated: false,
+          data: null,
+        };
+      }
+
+      // 4. Fehler abfangen (z. B. 403 oder 502)
+      if (!response.ok) {
+        throw new Error(`HTTP-Fehler: ${response.status}`);
+      }
+
+      // 5. Fall B: 200 OK -> Neue Daten liegen vor
+      const freshData = await response.json();
+      return {
+        updated: true,
+        data: freshData, // Enthält: { version, datacronSet, datacronTemplate, affixes }
+      };
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  },
 });
 
 profilesManagement$.lastProfileAdded.onChange(({ value }) => {

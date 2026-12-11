@@ -29,6 +29,7 @@ interface DatacronsObservable {
   resetFilters: () => void;
   reset: () => void;
   updateActiveDatacrons: (datacrons: Datacron[]) => void;
+  fetchGamedata: (savedVersion?: string | null) => Promise<{ updated: boolean; data: any }>;
 }
 
 const getInitialDatacrons = (): DatacronsPersistedData => {
