@@ -10,6 +10,7 @@ description: "Work in the domain +3 dirs · findBestLoadoutWithoutChangingR… a
 ## When to Use
 
 Use this skill when working on files in:
+
 - `src/domain/GIMOStatNames.ts`
 - `src/domain/SetRestrictions.ts`
 - `src/domain/types/ModTypes.ts`
@@ -18,13 +19,13 @@ Use this skill when working on files in:
 
 ## Key Files
 
-| File | Symbols |
-|------|---------|
-| `src/domain/GIMOStatNames.ts` | GIMOSetStatNames |
-| `src/domain/SetRestrictions.ts` | SetRestrictions |
-| `src/domain/types/ModTypes.ts` | GIMOSlots |
+| File                                                           | Symbols                                                                                    |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `src/domain/GIMOStatNames.ts`                                  | GIMOSetStatNames                                                                           |
+| `src/domain/SetRestrictions.ts`                                | SetRestrictions                                                                            |
+| `src/domain/types/ModTypes.ts`                                 | GIMOSlots                                                                                  |
 | `src/modules/planEditing/components/SetRestrictionsWidget.tsx` | setRestrictions, getSelectedSetOccurrences, SelectedSetButtonProps, count, occurrence, ... |
-| `src/workers/optimizer.ts` | setlessMods, modPartiallyScoredStats, r, setName, loadoutScore, ... |
+| `src/workers/optimizer.ts`                                     | setlessMods, modPartiallyScoredStats, r, setName, loadoutScore, ...                        |
 
 ## Entry Points
 

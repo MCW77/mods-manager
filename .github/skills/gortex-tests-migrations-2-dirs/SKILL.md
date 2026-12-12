@@ -10,6 +10,7 @@ description: "Work in the tests/migrations +2 dirs area — 58 symbols across 5 
 ## When to Use
 
 Use this skill when working on files in:
+
 - ``
 - `src/tests/migrations/database-migrations.test.ts`
 - `src/tests/migrations/fixtures-loader.ts`
@@ -18,13 +19,13 @@ Use this skill when working on files in:
 
 ## Key Files
 
-| File | Symbols |
-|------|---------|
-| `` | contains |
-| `src/tests/migrations/database-migrations.test.ts` | oldDBVersion, newDBVersion, dbName, data, oldDb, ... |
-| `src/tests/migrations/fixtures-loader.ts` | loader, mod, loadFixture, key, fixtureName, ... |
-| `src/tests/migrations/migration-utils.ts` | storeName, key, version, oldVersion, dbName, ... |
-| `src/utils/globalLegendPersistSettings.ts` | upgradeTo25, event, storeNames, upgradeTo24, transaction, ... |
+| File                                               | Symbols                                                       |
+| -------------------------------------------------- | ------------------------------------------------------------- |
+| ``                                                 | contains                                                      |
+| `src/tests/migrations/database-migrations.test.ts` | oldDBVersion, newDBVersion, dbName, data, oldDb, ...          |
+| `src/tests/migrations/fixtures-loader.ts`          | loader, mod, loadFixture, key, fixtureName, ...               |
+| `src/tests/migrations/migration-utils.ts`          | storeName, key, version, oldVersion, dbName, ...              |
+| `src/utils/globalLegendPersistSettings.ts`         | upgradeTo25, event, storeNames, upgradeTo24, transaction, ... |
 
 ## Connected Communities
 

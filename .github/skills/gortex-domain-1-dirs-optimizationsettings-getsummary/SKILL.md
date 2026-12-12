@@ -10,17 +10,18 @@ description: "Work in the domain +1 dirs · optimizationSettings$.getSummary are
 ## When to Use
 
 Use this skill when working on files in:
+
 - `src/domain/CharacterSummaryStat.ts`
 - `src/domain/GIMOStatNames.ts`
 - `src/modules/optimizationSettings/state/optimizationSettings.ts`
 
 ## Key Files
 
-| File | Symbols |
-|------|---------|
-| `src/domain/CharacterSummaryStat.ts` | stat, cloneStat, result, stat, value, ... |
-| `src/domain/GIMOStatNames.ts` | CalculatedCharacterSummaryStatNames, GIMOCharacterSummaryStatNames |
-| `src/modules/optimizationSettings/state/optimizationSettings.ts` | modLoadout, summary, stat, i, withUpgrades, ... |
+| File                                                             | Symbols                                                            |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `src/domain/CharacterSummaryStat.ts`                             | stat, cloneStat, result, stat, value, ...                          |
+| `src/domain/GIMOStatNames.ts`                                    | CalculatedCharacterSummaryStatNames, GIMOCharacterSummaryStatNames |
+| `src/modules/optimizationSettings/state/optimizationSettings.ts` | modLoadout, summary, stat, i, withUpgrades, ...                    |
 
 ## Entry Points
 

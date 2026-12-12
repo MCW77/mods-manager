@@ -10,6 +10,7 @@ description: "Work in the utils +10 dirs area — 148 symbols across 12 files (8
 ## When to Use
 
 Use this skill when working on files in:
+
 - ``
 - `src/domain/BaseError.ts`
 - `src/modules/characters/api/fetchBaseCharacters.ts`
@@ -25,20 +26,20 @@ Use this skill when working on files in:
 
 ## Key Files
 
-| File | Symbols |
-|------|---------|
-| `` | info, forEach, error |
-| `src/domain/BaseError.ts` | error, BaseError, reason, solution |
-| `src/modules/characters/api/fetchBaseCharacters.ts` | fetchBaseCharacters, error, response, data |
-| `src/modules/characters/state/characters.ts` | baseCharacterById, error, characters$.fetchBaseCharacters |
-| `src/modules/dialog/state/dialog.tsx` | options, actionLabel, actionHandler, dialog$.showFlash, title, ... |
-| `src/modules/mods/domain/Mods.ts` | getModsFromPersisted, allycode, modsPersistedData, error, allycodes, ... |
-| `src/modules/modsView/components/GroupedMods.tsx` | modGroups$.closeAll, modGroups$.openAll |
-| `src/modules/modsView/domain/ModsViewOptions.ts` | SecondarySettings |
-| `src/modules/planEditing/state/planEditing.ts` | template, templateKeys, armor, characterTemplates, resistance, ... |
-| `src/modules/progress/state/progress.ts` | progress$.start, progress$.resetProgress, progress$.init, progress$.finish, progress$.errorAbort, ... |
-| `src/utils/globalLegendPersistSettings.ts` | error, transaction, settled, error, error, ... |
-| `src/utils/objectEntries.ts` | objectEntries, Entries, obj, T |
+| File                                                | Symbols                                                                                               |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| ``                                                  | info, forEach, error                                                                                  |
+| `src/domain/BaseError.ts`                           | error, BaseError, reason, solution                                                                    |
+| `src/modules/characters/api/fetchBaseCharacters.ts` | fetchBaseCharacters, error, response, data                                                            |
+| `src/modules/characters/state/characters.ts`        | baseCharacterById, error, characters$.fetchBaseCharacters                                             |
+| `src/modules/dialog/state/dialog.tsx`               | options, actionLabel, actionHandler, dialog$.showFlash, title, ...                                    |
+| `src/modules/mods/domain/Mods.ts`                   | getModsFromPersisted, allycode, modsPersistedData, error, allycodes, ...                              |
+| `src/modules/modsView/components/GroupedMods.tsx`   | modGroups$.closeAll, modGroups$.openAll                                                               |
+| `src/modules/modsView/domain/ModsViewOptions.ts`    | SecondarySettings                                                                                     |
+| `src/modules/planEditing/state/planEditing.ts`      | template, templateKeys, armor, characterTemplates, resistance, ...                                    |
+| `src/modules/progress/state/progress.ts`            | progress$.start, progress$.resetProgress, progress$.init, progress$.finish, progress$.errorAbort, ... |
+| `src/utils/globalLegendPersistSettings.ts`          | error, transaction, settled, error, error, ...                                                        |
+| `src/utils/objectEntries.ts`                        | objectEntries, Entries, obj, T                                                                        |
 
 ## Entry Points
 

@@ -10,6 +10,7 @@ description: "Work in the . +15 dirs area — 83 symbols across 16 files (87% co
 ## When to Use
 
 Use this skill when working on files in:
+
 - ``
 - `src/components/RenderIfVisible/RenderIfVisible.tsx`
 - `src/modules/compilations/state/compilations.ts`
@@ -29,24 +30,24 @@ Use this skill when working on files in:
 
 ## Key Files
 
-| File | Symbols |
-|------|---------|
-| `` | delete |
-| `src/components/RenderIfVisible/RenderIfVisible.tsx` | RenderIfVisible, setIsVisible, setVisibleOnIdle, isVisible, intersectionRef, ... |
-| `src/modules/compilations/state/compilations.ts` | compilations$.deleteCompilation, compilations$.deleteProfile, allycode, id |
-| `src/modules/currencies/state/currencies.ts` | allycode, currencies$.deleteProfile |
-| `src/modules/datacrons/state/datacrons.ts` | datacrons$.deleteProfile, allycode |
-| `src/modules/hotUtils/state/hotUtils.tsx` | allycode, hotutils$.deleteProfile |
-| `src/modules/incrementalOptimization/state/incrementalOptimization.ts` | incrementalOptimization$.deleteProfile, allycode |
-| `src/modules/lockedStatus/state/lockedStatus.ts` | characterId, lockedStatus$.toggleCharacterForActivePlayer |
-| `src/modules/materials/state/materials.ts` | allycode, materials$.deleteProfile |
-| `src/modules/modsView/state/modsView.ts` | category, id, isIdActive, newName, modsView$.removeViewSetup, ... |
-| `src/modules/optimizationSettings/state/optimizationSettings.ts` | allycode, optimizationSettings$.deleteProfile |
-| `src/modules/planEditing/state/planEditing.ts` | setName, target$.removeSetBonus, restrictions |
-| `src/modules/profilesManagement/state/profilesManagement.ts` | profilesByAllycode, allycode, profilesManagement$.deleteProfile, activeAllycode |
-| `src/modules/stackRank/state/stackRank.ts` | allycode, stackRank$.deleteProfile |
-| `src/modules/statistics/state/statistics.ts` | key5dot, remainingMods, visitedCombos, handleSlotEntries, entry5dot, ... |
-| `src/utils/intersectionObserver.ts` | observer, observerInfo, root, element, rootMap, ... |
+| File                                                                   | Symbols                                                                          |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| ``                                                                     | delete                                                                           |
+| `src/components/RenderIfVisible/RenderIfVisible.tsx`                   | RenderIfVisible, setIsVisible, setVisibleOnIdle, isVisible, intersectionRef, ... |
+| `src/modules/compilations/state/compilations.ts`                       | compilations$.deleteCompilation, compilations$.deleteProfile, allycode, id       |
+| `src/modules/currencies/state/currencies.ts`                           | allycode, currencies$.deleteProfile                                              |
+| `src/modules/datacrons/state/datacrons.ts`                             | datacrons$.deleteProfile, allycode                                               |
+| `src/modules/hotUtils/state/hotUtils.tsx`                              | allycode, hotutils$.deleteProfile                                                |
+| `src/modules/incrementalOptimization/state/incrementalOptimization.ts` | incrementalOptimization$.deleteProfile, allycode                                 |
+| `src/modules/lockedStatus/state/lockedStatus.ts`                       | characterId, lockedStatus$.toggleCharacterForActivePlayer                        |
+| `src/modules/materials/state/materials.ts`                             | allycode, materials$.deleteProfile                                               |
+| `src/modules/modsView/state/modsView.ts`                               | category, id, isIdActive, newName, modsView$.removeViewSetup, ...                |
+| `src/modules/optimizationSettings/state/optimizationSettings.ts`       | allycode, optimizationSettings$.deleteProfile                                    |
+| `src/modules/planEditing/state/planEditing.ts`                         | setName, target$.removeSetBonus, restrictions                                    |
+| `src/modules/profilesManagement/state/profilesManagement.ts`           | profilesByAllycode, allycode, profilesManagement$.deleteProfile, activeAllycode  |
+| `src/modules/stackRank/state/stackRank.ts`                             | allycode, stackRank$.deleteProfile                                               |
+| `src/modules/statistics/state/statistics.ts`                           | key5dot, remainingMods, visitedCombos, handleSlotEntries, entry5dot, ...         |
+| `src/utils/intersectionObserver.ts`                                    | observer, observerInfo, root, element, rootMap, ...                              |
 
 ## Entry Points
 

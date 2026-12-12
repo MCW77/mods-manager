@@ -10,15 +10,16 @@ description: "Work in the schemas/mods-manager +1 dirs · loadModsManagerBackup 
 ## When to Use
 
 Use this skill when working on files in:
+
 - `src/domain/schemas/mods-manager/ModsManagerSchemas.ts`
 - `src/modules/appState/state/appState.ts`
 
 ## Key Files
 
-| File | Symbols |
-|------|---------|
-| `src/domain/schemas/mods-manager/ModsManagerSchemas.ts` | LatestModsManagerBackupDataSchemaOutput |
-| `src/modules/appState/state/appState.ts` | currentProfileLockedStatus, compilation, backupRoster, backupDatacronsOfProfile, modId, ... |
+| File                                                    | Symbols                                                                                     |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `src/domain/schemas/mods-manager/ModsManagerSchemas.ts` | LatestModsManagerBackupDataSchemaOutput                                                     |
+| `src/modules/appState/state/appState.ts`                | currentProfileLockedStatus, compilation, backupRoster, backupDatacronsOfProfile, modId, ... |
 
 ## Connected Communities
 

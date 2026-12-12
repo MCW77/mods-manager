@@ -10,6 +10,7 @@ description: "Work in the datacrons/components +4 dirs · findAffix area — 91 
 ## When to Use
 
 Use this skill when working on files in:
+
 - ``
 - `src/modules/datacrons/components/DatacronImage.tsx`
 - `src/modules/datacrons/components/FilterCard.tsx`
@@ -19,14 +20,14 @@ Use this skill when working on files in:
 
 ## Key Files
 
-| File | Symbols |
-|------|---------|
-| `` | trim, startsWith |
-| `src/modules/datacrons/components/DatacronImage.tsx` | displayedAffix, matchingAffix, iconContainer, datacron, tier9, ... |
-| `src/modules/datacrons/components/FilterCard.tsx` | id, AlignmentAbilityItem, affixData, baseCharacterById, affixData, ... |
-| `src/modules/datacrons/domain/DatacronFilter.ts` | filters, datacrons, filter, alignmentAbility, filterDatacrons |
-| `src/modules/datacrons/state/datacrons.ts` | abilityIds, datacrons$.availableFactions, datacron, datacronIds, id, ... |
-| `src/modules/datacrons/utils/findAffix.ts` | affix, key, findAffix, AffixData |
+| File                                                 | Symbols                                                                  |
+| ---------------------------------------------------- | ------------------------------------------------------------------------ |
+| ``                                                   | trim, startsWith                                                         |
+| `src/modules/datacrons/components/DatacronImage.tsx` | displayedAffix, matchingAffix, iconContainer, datacron, tier9, ...       |
+| `src/modules/datacrons/components/FilterCard.tsx`    | id, AlignmentAbilityItem, affixData, baseCharacterById, affixData, ...   |
+| `src/modules/datacrons/domain/DatacronFilter.ts`     | filters, datacrons, filter, alignmentAbility, filterDatacrons            |
+| `src/modules/datacrons/state/datacrons.ts`           | abilityIds, datacrons$.availableFactions, datacron, datacronIds, id, ... |
+| `src/modules/datacrons/utils/findAffix.ts`           | affix, key, findAffix, AffixData                                         |
 
 ## Connected Communities
 
