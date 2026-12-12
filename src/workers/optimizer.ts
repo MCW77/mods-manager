@@ -1688,10 +1688,8 @@ function splitLoadoutBySets(loadout: Mod[]) {
 
   // Collect any leftovers across all buckets into a single Setless group
   for (const arr of buckets.values()) {
-    if (arr.length > 0) {
-      // Push all remaining mods; order is deterministic by input iteration
-      for (const m of arr) leftovers.push(m);
-    }
+    // Push all remaining mods; order is deterministic by input iteration
+    for (const m of arr) leftovers.push(m);
   }
 
   if (leftovers.length > 0) {
