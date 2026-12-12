@@ -32,7 +32,6 @@
     "@legendapp/list": "^3.9.4",
     "@legendapp/state": "3.0.0-beta.47",
     "@rolldown/plugin-babel": "^0.3.2",
-    "@swgoh-utils/comlink": "^2.0.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "file-saver": "^2.0.5",
