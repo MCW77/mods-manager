@@ -19,3 +19,6 @@ catalog:
 overrides:
   vite@*: "catalog:"
   vitest@*: "catalog:"
+allowBuilds:
+  esbuild: set this to true or false
+  workerd: set this to true or false
