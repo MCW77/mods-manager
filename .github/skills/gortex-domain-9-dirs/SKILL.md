@@ -10,6 +10,7 @@ description: "Work in the domain +9 dirs area — 81 symbols across 13 files (70
 ## When to Use
 
 Use this skill when working on files in:
+
 - ``
 - `src/domain/Character.ts`
 - `src/domain/CharacterSettings.ts`
@@ -26,21 +27,21 @@ Use this skill when working on files in:
 
 ## Key Files
 
-| File | Symbols |
-|------|---------|
-| `` | values |
-| `src/domain/Character.ts` | char, characterSettings, targets, char, defaultTargets, ... |
-| `src/domain/CharacterSettings.ts` | CharacterSettingsIndexer, CharacterSettings |
-| `src/domain/OptimizationPlan.ts` | health, physDmg, accuracy, createOptimizationPlan, critChance, ... |
+| File                                                             | Symbols                                                                                                       |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| ``                                                               | values                                                                                                        |
+| `src/domain/Character.ts`                                        | char, characterSettings, targets, char, defaultTargets, ...                                                   |
+| `src/domain/CharacterSettings.ts`                                | CharacterSettingsIndexer, CharacterSettings                                                                   |
+| `src/domain/OptimizationPlan.ts`                                 | health, physDmg, accuracy, createOptimizationPlan, critChance, ...                                            |
 | `src/modules/charactersManagement/state/charactersManagement.ts` | customFilterById.filterPredicate, modsEquippedOnCharacter, modAssignments, character, modsAssignedToCharacter |
-| `src/modules/compilations/state/compilations.ts` | allycode, compilation, compilations$.resetOptimizationConditions, compilationById$ |
-| `src/modules/modsView/domain/sortValue.ts` | value, cached, mod, sortBy, getSortValue, ... |
-| `src/modules/modsView/state/modsView.ts` | modsView$.transformedMods, grouped, sortDirections, mods, sortOptions, ... |
-| `src/modules/planEditing/state/planEditing.ts` | character, target$.namesOfBuiltinTargets |
-| `src/modules/roster/state/roster.ts` | characters, roster$.squadGP |
-| `src/modules/templates/state/templates.ts` | templates$.userTemplates |
-| `src/utils/globalLegendPersistSettings.ts` | mod, character, upgradeProfilesTo23, upgradeProfilesTo21, profile, ... |
-| `src/utils/groupByKey.ts` | T, groupByKey, arr, keyFunc |
+| `src/modules/compilations/state/compilations.ts`                 | allycode, compilation, compilations$.resetOptimizationConditions, compilationById$                            |
+| `src/modules/modsView/domain/sortValue.ts`                       | value, cached, mod, sortBy, getSortValue, ...                                                                 |
+| `src/modules/modsView/state/modsView.ts`                         | modsView$.transformedMods, grouped, sortDirections, mods, sortOptions, ...                                    |
+| `src/modules/planEditing/state/planEditing.ts`                   | character, target$.namesOfBuiltinTargets                                                                      |
+| `src/modules/roster/state/roster.ts`                             | characters, roster$.squadGP                                                                                   |
+| `src/modules/templates/state/templates.ts`                       | templates$.userTemplates                                                                                      |
+| `src/utils/globalLegendPersistSettings.ts`                       | mod, character, upgradeProfilesTo23, upgradeProfilesTo21, profile, ...                                        |
+| `src/utils/groupByKey.ts`                                        | T, groupByKey, arr, keyFunc                                                                                   |
 
 ## Entry Points
 

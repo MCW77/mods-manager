@@ -10,6 +10,7 @@ description: "Work in the . +4 dirs · convertTemplates area — 55 symbols acro
 ## When to Use
 
 Use this skill when working on files in:
+
 - `external-call::stdlib:valibot`
 - `src/modules/appState/domain/Backup.ts`
 - `src/modules/mods/domain/Mods.ts`
@@ -18,13 +19,13 @@ Use this skill when working on files in:
 
 ## Key Files
 
-| File | Symbols |
-|------|---------|
-| `external-call::stdlib:valibot` | valibot |
-| `src/modules/appState/domain/Backup.ts` | NormalizedBackup, parseResult, dataWithDates, modsManagerParseResult, version, ... |
-| `src/modules/mods/domain/Mods.ts` | isPersistedModByIdForProfileByAllycode, safeParseResult, obj |
-| `src/modules/templates/domain/Backup.ts` | v31ParseResult, migrate, parameters, parsedJSON, normalizeTemplatesJSON, ... |
-| `src/tests/migrations/migration-utils.ts` | validation, validateAgainstLatestSchema, error, data |
+| File                                      | Symbols                                                                            |
+| ----------------------------------------- | ---------------------------------------------------------------------------------- |
+| `external-call::stdlib:valibot`           | valibot                                                                            |
+| `src/modules/appState/domain/Backup.ts`   | NormalizedBackup, parseResult, dataWithDates, modsManagerParseResult, version, ... |
+| `src/modules/mods/domain/Mods.ts`         | isPersistedModByIdForProfileByAllycode, safeParseResult, obj                       |
+| `src/modules/templates/domain/Backup.ts`  | v31ParseResult, migrate, parameters, parsedJSON, normalizeTemplatesJSON, ...       |
+| `src/tests/migrations/migration-utils.ts` | validation, validateAgainstLatestSchema, error, data                               |
 
 ## Connected Communities
 

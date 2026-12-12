@@ -10,6 +10,7 @@ description: "Work in the . +3 dirs · isArray area — 72 symbols across 4 file
 ## When to Use
 
 Use this skill when working on files in:
+
 - ``
 - `src/components/ui/slider.tsx`
 - `src/modules/planEditing/state/planEditing.ts`
@@ -17,12 +18,12 @@ Use this skill when working on files in:
 
 ## Key Files
 
-| File | Symbols |
-|------|---------|
-| `` | isArray |
-| `src/components/ui/slider.tsx` | _values, Slider |
-| `src/modules/planEditing/state/planEditing.ts` | isCharacterTemplates, obj |
-| `src/utils/globalLegendPersistSettings.ts` | newRosters, character, isRosters, obj, result, ... |
+| File                                           | Symbols                                            |
+| ---------------------------------------------- | -------------------------------------------------- |
+| ``                                             | isArray                                            |
+| `src/components/ui/slider.tsx`                 | _values, Slider                                    |
+| `src/modules/planEditing/state/planEditing.ts` | isCharacterTemplates, obj                          |
+| `src/utils/globalLegendPersistSettings.ts`     | newRosters, character, isRosters, obj, result, ... |
 
 ## Connected Communities
 

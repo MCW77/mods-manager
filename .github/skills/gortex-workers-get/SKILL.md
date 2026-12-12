@@ -10,12 +10,13 @@ description: "Work in the workers · get area — 139 symbols across 1 files (75
 ## When to Use
 
 Use this skill when working on files in:
+
 - `src/workers/optimizer.ts`
 
 ## Key Files
 
-| File | Symbols |
-|------|---------|
+| File                       | Symbols                                                             |
+| -------------------------- | ------------------------------------------------------------------- |
 | `src/workers/optimizer.ts` | slotMinimum, cacheHit, flattenedStats, targetValues, signature, ... |
 
 ## Connected Communities

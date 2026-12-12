@@ -10,14 +10,15 @@ description: "Work in the . +1 dirs · findBestLoadoutFulfillingTarget… area �
 ## When to Use
 
 Use this skill when working on files in:
+
 - ``
 - `src/workers/optimizer.ts`
 
 ## Key Files
 
-| File | Symbols |
-|------|---------|
-| `` | fill |
+| File                       | Symbols                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------ |
+| ``                         | fill                                                                           |
 | `src/workers/optimizer.ts` | bestLoadoutAndMessages, values, target, nextSlotIndex, updatedComposition, ... |
 
 ## Entry Points

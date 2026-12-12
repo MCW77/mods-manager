@@ -10,6 +10,7 @@ description: "Work in the . +8 dirs area — 89 symbols across 9 files (62% cohe
 ## When to Use
 
 Use this skill when working on files in:
+
 - ``
 - `src/domain/OptimizationPlan.ts`
 - `src/modules/charactersManagement/state/charactersManagement.ts`
@@ -22,17 +23,17 @@ Use this skill when working on files in:
 
 ## Key Files
 
-| File | Symbols |
-|------|---------|
-| `` | has |
-| `src/domain/OptimizationPlan.ts` | PrimaryStatRestrictions |
-| `src/modules/charactersManagement/state/charactersManagement.ts` | character, customFilterById, id, character, customFilterById.filterPredicate, ... |
-| `src/modules/compilations/state/compilations.ts` | compilations$.addCompilation, category, description, allycode, id, ... |
-| `src/modules/hotUtils/state/hotUtils.tsx` | hotutils$.addProfile, allycode |
-| `src/modules/lockedStatus/state/lockedStatus.ts` | characterId, lockedStatus$.isCharacterLockedForActivePlayer |
-| `src/modules/modScores/state/modScores.ts` | scoreName, modScorer, modsScoreValue, modScores$.getModScore, mod, ... |
-| `src/modules/optimizerView/components/CharacterEditView/CharacterActions.tsx` | e, handleSubmit |
-| `src/workers/optimizer.ts` | optimizerResults, usableMods, setCharacter, optimizeMods, canReusePreviousAssignment, ... |
+| File                                                                          | Symbols                                                                                   |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| ``                                                                            | has                                                                                       |
+| `src/domain/OptimizationPlan.ts`                                              | PrimaryStatRestrictions                                                                   |
+| `src/modules/charactersManagement/state/charactersManagement.ts`              | character, customFilterById, id, character, customFilterById.filterPredicate, ...         |
+| `src/modules/compilations/state/compilations.ts`                              | compilations$.addCompilation, category, description, allycode, id, ...                    |
+| `src/modules/hotUtils/state/hotUtils.tsx`                                     | hotutils$.addProfile, allycode                                                            |
+| `src/modules/lockedStatus/state/lockedStatus.ts`                              | characterId, lockedStatus$.isCharacterLockedForActivePlayer                               |
+| `src/modules/modScores/state/modScores.ts`                                    | scoreName, modScorer, modsScoreValue, modScores$.getModScore, mod, ...                    |
+| `src/modules/optimizerView/components/CharacterEditView/CharacterActions.tsx` | e, handleSubmit                                                                           |
+| `src/workers/optimizer.ts`                                                    | optimizerResults, usableMods, setCharacter, optimizeMods, canReusePreviousAssignment, ... |
 
 ## Entry Points
 

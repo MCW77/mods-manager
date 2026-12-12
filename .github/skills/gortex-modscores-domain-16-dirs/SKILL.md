@@ -10,6 +10,7 @@ description: "Work in the modScores/domain +16 dirs area — 85 symbols across 2
 ## When to Use
 
 Use this skill when working on files in:
+
 - `src/components/ModDetail/ModDetail.tsx`
 - `src/components/ModImage/ModImage.tsx`
 - `src/components/ModScores/ModScores.tsx`
@@ -33,28 +34,28 @@ Use this skill when working on files in:
 
 ## Key Files
 
-| File | Symbols |
-|------|---------|
-| `src/components/ModDetail/ModDetail.tsx` | ModDetailProps |
-| `src/components/ModImage/ModImage.tsx` | ComponentProps |
-| `src/components/ModScores/ModScores.tsx` | ModScoresProps |
-| `src/components/ModStats/ModStats.tsx` | ComponentProps |
-| `src/components/SellModButton/SellModButton.tsx` | ComponentProps |
-| `src/domain/Mod.ts` | cloneMod, Mod, mod |
-| `src/modules/compilations/domain/CharacterModdings.ts` | target, createCharacterModding, previousScore, currentScore, messages, ... |
-| `src/modules/modScores/domain/ModScore.ts` | ModScore |
-| `src/modules/modScores/domain/ModScorer.ts` | isFlatOrPercentage, scoringAlgorithm, displayName, createModScorer, ModScorer, ... |
-| `src/modules/modScores/state/modScores.ts` | ModscoreByName, ModScoresObservable |
-| `src/modules/mods/domain/Mods.ts` | ModById |
-| `src/modules/mods/domain/ModsObservable.ts` | ModsObservable |
-| `src/modules/mods/state/mods.ts` | mods$.unequipMods, mod, mods$.reassignMods, mods, mods, ... |
-| `src/modules/modsView/components/DeleteModsModal.tsx` | ComponentProps |
-| `src/modules/modsView/components/GroupedMods.tsx` | ModItemProps |
-| `src/modules/modsView/domain/sortValue.ts` | SortValueHandler |
-| `src/modules/profileFetch/profileFetch.tsx` | currency, material, keepOldMods, profile, profileMod, ... |
-| `src/modules/review/domain/ModListFilter.ts` | SortOptions, ShowOptions, ModListFilter, ViewOptions |
-| `src/modules/review/state/review.ts` | OptimizerView |
-| `src/modules/statistics/domain/StatisticsObservable.ts` | StatisticsObservable |
+| File                                                    | Symbols                                                                            |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `src/components/ModDetail/ModDetail.tsx`                | ModDetailProps                                                                     |
+| `src/components/ModImage/ModImage.tsx`                  | ComponentProps                                                                     |
+| `src/components/ModScores/ModScores.tsx`                | ModScoresProps                                                                     |
+| `src/components/ModStats/ModStats.tsx`                  | ComponentProps                                                                     |
+| `src/components/SellModButton/SellModButton.tsx`        | ComponentProps                                                                     |
+| `src/domain/Mod.ts`                                     | cloneMod, Mod, mod                                                                 |
+| `src/modules/compilations/domain/CharacterModdings.ts`  | target, createCharacterModding, previousScore, currentScore, messages, ...         |
+| `src/modules/modScores/domain/ModScore.ts`              | ModScore                                                                           |
+| `src/modules/modScores/domain/ModScorer.ts`             | isFlatOrPercentage, scoringAlgorithm, displayName, createModScorer, ModScorer, ... |
+| `src/modules/modScores/state/modScores.ts`              | ModscoreByName, ModScoresObservable                                                |
+| `src/modules/mods/domain/Mods.ts`                       | ModById                                                                            |
+| `src/modules/mods/domain/ModsObservable.ts`             | ModsObservable                                                                     |
+| `src/modules/mods/state/mods.ts`                        | mods$.unequipMods, mod, mods$.reassignMods, mods, mods, ...                        |
+| `src/modules/modsView/components/DeleteModsModal.tsx`   | ComponentProps                                                                     |
+| `src/modules/modsView/components/GroupedMods.tsx`       | ModItemProps                                                                       |
+| `src/modules/modsView/domain/sortValue.ts`              | SortValueHandler                                                                   |
+| `src/modules/profileFetch/profileFetch.tsx`             | currency, material, keepOldMods, profile, profileMod, ...                          |
+| `src/modules/review/domain/ModListFilter.ts`            | SortOptions, ShowOptions, ModListFilter, ViewOptions                               |
+| `src/modules/review/state/review.ts`                    | OptimizerView                                                                      |
+| `src/modules/statistics/domain/StatisticsObservable.ts` | StatisticsObservable                                                               |
 
 ## Connected Communities
 

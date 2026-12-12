@@ -10,6 +10,7 @@ description: "Work in the components/ui +10 dirs area — 103 symbols across 22 
 ## When to Use
 
 Use this skill when working on files in:
+
 - `src/components/custom/ClearableSelect.tsx`
 - `src/components/reactive/Switch.tsx`
 - `src/components/ui/card.tsx`
@@ -35,30 +36,30 @@ Use this skill when working on files in:
 
 ## Key Files
 
-| File | Symbols |
-|------|---------|
-| `src/components/custom/ClearableSelect.tsx` | ClearableSelect, handleClear, e, handleClear |
-| `src/components/reactive/Switch.tsx` | newChecked, eventDetails, handleCheckedChange, handleCheckedChange, Switch, ... |
-| `src/components/ui/card.tsx` | CardHeader, CardContent, Card, CardTitle, CardDescription |
-| `src/components/ui/charts.tsx` | ChartConfig, ChartContextProps |
-| `src/components/ui/item.tsx` | ItemGroup |
-| `src/components/ui/label.tsx` | Label |
-| `src/components/ui/progress.tsx` | ProgressLabel |
-| `src/modules/datacrons/components/DatacronsList.tsx` | datacron$, id, className, DatacronItem, setName, ... |
-| `src/modules/datacrons/components/FilterCard.tsx` | focused$, FilterCard, datacronSet$, isNamed$ |
-| `src/modules/datacrons/components/MaterialsCard.tsx` | upgrade1Quantity, credits, upgrade2Key, name, reroll3, ... |
-| `src/modules/help/pages/HelpView.tsx` | AutoGenerationTopic, t |
-| `src/modules/modsView/components/ViewSetupWidget.tsx` | t, ViewSetupWidget, _activeViewSetup |
-| `src/modules/planEditing/components/RelicSimulationWidget.tsx` | StatsWidget |
-| `src/modules/planEditing/components/TargetStatWidget.tsx` | default, null |
-| `src/modules/statistics/components/ModQualityCard.tsx` | squadGP, squadGPFormatted, modQualityDSR, modQualityHU, ModQualityCard |
-| `src/modules/statistics/components/ModSlots.tsx` | createCustomTooltip, slotDistribution, ModSlots, chartConfig |
-| `src/modules/statistics/components/ModsToFarm.tsx` | isEmpty$, default, DefenseSection, isEmpty$, TenacitySection, ... |
-| `src/modules/statistics/components/OffenseDefenseCard.tsx` | offense6OrGreater, defense9OrGreater, OffenseDefenseCard, defense14OrGreater, offense4OrGreater |
-| `src/modules/statistics/components/SpeedCard.tsx` | isUsingAccumulatedDistribution, chartConfigAccumulated, chartConfigFull, SpeedCard, isUsingAccumulatedDistribution$, ... |
-| `src/modules/statistics/pages/StatisticsView.tsx` | StatisticsView |
-| `src/modules/ui/components/PageContent.tsx` | statistics |
-| `src/utils/legend-kit/as/booleanAsString.ts` | booleanAsString, bool$ |
+| File                                                           | Symbols                                                                                                                  |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `src/components/custom/ClearableSelect.tsx`                    | ClearableSelect, handleClear, e, handleClear                                                                             |
+| `src/components/reactive/Switch.tsx`                           | newChecked, eventDetails, handleCheckedChange, handleCheckedChange, Switch, ...                                          |
+| `src/components/ui/card.tsx`                                   | CardHeader, CardContent, Card, CardTitle, CardDescription                                                                |
+| `src/components/ui/charts.tsx`                                 | ChartConfig, ChartContextProps                                                                                           |
+| `src/components/ui/item.tsx`                                   | ItemGroup                                                                                                                |
+| `src/components/ui/label.tsx`                                  | Label                                                                                                                    |
+| `src/components/ui/progress.tsx`                               | ProgressLabel                                                                                                            |
+| `src/modules/datacrons/components/DatacronsList.tsx`           | datacron$, id, className, DatacronItem, setName, ...                                                                     |
+| `src/modules/datacrons/components/FilterCard.tsx`              | focused$, FilterCard, datacronSet$, isNamed$                                                                             |
+| `src/modules/datacrons/components/MaterialsCard.tsx`           | upgrade1Quantity, credits, upgrade2Key, name, reroll3, ...                                                               |
+| `src/modules/help/pages/HelpView.tsx`                          | AutoGenerationTopic, t                                                                                                   |
+| `src/modules/modsView/components/ViewSetupWidget.tsx`          | t, ViewSetupWidget, _activeViewSetup                                                                                     |
+| `src/modules/planEditing/components/RelicSimulationWidget.tsx` | StatsWidget                                                                                                              |
+| `src/modules/planEditing/components/TargetStatWidget.tsx`      | default, null                                                                                                            |
+| `src/modules/statistics/components/ModQualityCard.tsx`         | squadGP, squadGPFormatted, modQualityDSR, modQualityHU, ModQualityCard                                                   |
+| `src/modules/statistics/components/ModSlots.tsx`               | createCustomTooltip, slotDistribution, ModSlots, chartConfig                                                             |
+| `src/modules/statistics/components/ModsToFarm.tsx`             | isEmpty$, default, DefenseSection, isEmpty$, TenacitySection, ...                                                        |
+| `src/modules/statistics/components/OffenseDefenseCard.tsx`     | offense6OrGreater, defense9OrGreater, OffenseDefenseCard, defense14OrGreater, offense4OrGreater                          |
+| `src/modules/statistics/components/SpeedCard.tsx`              | isUsingAccumulatedDistribution, chartConfigAccumulated, chartConfigFull, SpeedCard, isUsingAccumulatedDistribution$, ... |
+| `src/modules/statistics/pages/StatisticsView.tsx`              | StatisticsView                                                                                                           |
+| `src/modules/ui/components/PageContent.tsx`                    | statistics                                                                                                               |
+| `src/utils/legend-kit/as/booleanAsString.ts`                   | booleanAsString, bool$                                                                                                   |
 
 ## Entry Points
 

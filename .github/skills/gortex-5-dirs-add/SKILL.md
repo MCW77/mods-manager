@@ -10,6 +10,7 @@ description: "Work in the . +5 dirs · add area — 55 symbols across 6 files (7
 ## When to Use
 
 Use this skill when working on files in:
+
 - ``
 - `src/modules/datacrons/state/datacrons.ts`
 - `src/modules/lockedStatus/state/lockedStatus.ts`
@@ -19,14 +20,14 @@ Use this skill when working on files in:
 
 ## Key Files
 
-| File | Symbols |
-|------|---------|
-| `` | add |
-| `src/modules/datacrons/state/datacrons.ts` | datacrons$.availableAlignments, datacronById, nameModes, datacronIds, datacronIds, ... |
-| `src/modules/lockedStatus/state/lockedStatus.ts` | lockedStatus$.lockAll, characterId |
-| `src/modules/optimizerView/components/CharacterList/CharacterList.tsx` | mouseY, rect, i, event, el, ... |
-| `src/modules/review/state/review.ts` | removedMods, oldLoadoutOfCharacters, compilationModdings, review$.removedMods |
-| `src/workers/optimizer.ts` | mod, triangleSets, crossSets, getSetsBySlot, setRelevantStats, ... |
+| File                                                                   | Symbols                                                                                |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| ``                                                                     | add                                                                                    |
+| `src/modules/datacrons/state/datacrons.ts`                             | datacrons$.availableAlignments, datacronById, nameModes, datacronIds, datacronIds, ... |
+| `src/modules/lockedStatus/state/lockedStatus.ts`                       | lockedStatus$.lockAll, characterId                                                     |
+| `src/modules/optimizerView/components/CharacterList/CharacterList.tsx` | mouseY, rect, i, event, el, ...                                                        |
+| `src/modules/review/state/review.ts`                                   | removedMods, oldLoadoutOfCharacters, compilationModdings, review$.removedMods          |
+| `src/workers/optimizer.ts`                                             | mod, triangleSets, crossSets, getSetsBySlot, setRelevantStats, ...                     |
 
 ## Entry Points
 

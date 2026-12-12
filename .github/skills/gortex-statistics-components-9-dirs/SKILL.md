@@ -10,6 +10,7 @@ description: "Work in the statistics/components +9 dirs area — 93 symbols acro
 ## When to Use
 
 Use this skill when working on files in:
+
 - ``
 - `src/containers/TemplatesManager/TemplatesManager.tsx`
 - `src/domain/ModLoadout.ts`
@@ -24,19 +25,19 @@ Use this skill when working on files in:
 
 ## Key Files
 
-| File | Symbols |
-|------|---------|
-| `` | indexOf, find |
-| `src/containers/TemplatesManager/TemplatesManager.tsx` | userTemplates, template, TemplateItem |
-| `src/domain/ModLoadout.ts` | slotSort, rightMod, leftIndex, rightIndex, leftMod |
-| `src/modules/charactersManagement/state/charactersManagement.ts` | selectedCharacters, customFilterById.filterPredicate, character, selectedCharacter |
-| `src/modules/defaultCompilation/state/defaultCompilation.ts` | newTarget, characterId, defaultCompilation$.saveTarget |
-| `src/modules/review/state/review.ts` | modding, selectedCharacter, compilationModdings, review$.selectedCharacterModding |
-| `src/modules/roster/state/roster.ts` | roster$.saveTarget, character, characterId, newTarget, characterTarget |
-| `src/modules/statistics/components/Mods6DotBySlot.tsx` | Mods6DotBySlot, entry, mods6DotBySlot, isPayload, data |
-| `src/modules/statistics/components/ModsetsCard.tsx` | allModsByModset, data, ModsetsCard, isPayload, entry |
-| `src/modules/statistics/state/statistics.ts` | nonSpeedArrows, speedMods, defenseMods, filteredMods, filteredMods, ... |
-| `src/modules/templateToCompilationAdder/templateToCompilationAdder.ts` | template, character, template, templateName, template, ... |
+| File                                                                   | Symbols                                                                            |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| ``                                                                     | indexOf, find                                                                      |
+| `src/containers/TemplatesManager/TemplatesManager.tsx`                 | userTemplates, template, TemplateItem                                              |
+| `src/domain/ModLoadout.ts`                                             | slotSort, rightMod, leftIndex, rightIndex, leftMod                                 |
+| `src/modules/charactersManagement/state/charactersManagement.ts`       | selectedCharacters, customFilterById.filterPredicate, character, selectedCharacter |
+| `src/modules/defaultCompilation/state/defaultCompilation.ts`           | newTarget, characterId, defaultCompilation$.saveTarget                             |
+| `src/modules/review/state/review.ts`                                   | modding, selectedCharacter, compilationModdings, review$.selectedCharacterModding  |
+| `src/modules/roster/state/roster.ts`                                   | roster$.saveTarget, character, characterId, newTarget, characterTarget             |
+| `src/modules/statistics/components/Mods6DotBySlot.tsx`                 | Mods6DotBySlot, entry, mods6DotBySlot, isPayload, data                             |
+| `src/modules/statistics/components/ModsetsCard.tsx`                    | allModsByModset, data, ModsetsCard, isPayload, entry                               |
+| `src/modules/statistics/state/statistics.ts`                           | nonSpeedArrows, speedMods, defenseMods, filteredMods, filteredMods, ...            |
+| `src/modules/templateToCompilationAdder/templateToCompilationAdder.ts` | template, character, template, templateName, template, ...                         |
 
 ## Entry Points
 
