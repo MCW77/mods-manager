@@ -1,78 +1,14 @@
-// --- 1. Environment & KV Interfaces ---
-
-interface Env {
-  MMDC: KVNamespace;
-  COMLINK_URL: string;
-  ACCESS_KEY?: string;
-  SECRET_KEY?: string;
-  ALLOWED_ORIGIN?: string;
-}
+import type { ResolvedAffix } from "../../domain/comlink/Affix";
+import type { BattleTargetingRule } from "../../domain/comlink/BattleTargetingRule";
+import type { Category } from "../../domain/comlink/Category";
+import type { ComlinkEnvironment } from "../../domain/comlink/ComlinkEnvironment";
+import { callComlink, withRetry } from "../../domain/comlink/comlinkFetch";
+import type { GameDataSegment } from "../../domain/comlink/GameDataSegment";
+import type { RawAbility } from "../../domain/comlink/RawAbility";
 
 interface KvMeta {
   version: string;
   lastCheckedAt: number;
-}
-
-// --- 2. Rohe Comlink-Datenstrukturen ---
-
-interface RawAffix {
-  abilityId: string;
-  targetRule: string;
-  statType: number;
-  statValueMin: number;
-  statValueMax: number;
-  minTier: number;
-  maxTier: number;
-  tag: string[];
-  scopeIcon: string;
-  [key: string]: unknown;
-}
-
-interface RawAffixTemplateSet {
-  id: string;
-  affix?: RawAffix[];
-}
-
-interface RawAbility {
-  id: string;
-  nameKey?: string;
-  descKey?: string;
-  [key: string]: unknown;
-}
-
-interface RuleCategoryEntry {
-  categoryId: string;
-  exclude?: boolean;
-}
-
-interface BattleTargetingRule {
-  id: string;
-  category?: {
-    category?: RuleCategoryEntry[];
-  };
-}
-
-interface Category {
-  id: string;
-  descKey?: string;
-}
-
-interface GameDataSegment {
-  datacronSet?: unknown[];
-  datacronTemplate?: unknown[];
-  datacronAffixTemplateSet?: RawAffixTemplateSet[];
-  ability?: RawAbility[];
-  battleTargetingRule?: BattleTargetingRule[];
-  category?: Category[];
-}
-
-// --- 3. Aufgelöste Zielstrukturen (Response) ---
-
-export interface ResolvedAffix extends RawAffix {
-  name: string;
-  description: string;
-  targetCategory: string;
-  abilityData: RawAbility | null;
 }
 
 export interface DatacronResponsePayload {
@@ -82,82 +18,9 @@ export interface DatacronResponsePayload {
   affixes: Record<string, ResolvedAffix[]>;
 }
 
-// --- 4. Nativer Comlink Fetch-Client mit HMAC-Signatur ---
-
-async function sha256Hex(data: string): Promise<string> {
-  const encoded = new TextEncoder().encode(data);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", encoded);
-  return Array.from(new Uint8Array(hashBuffer))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-async function hmacSha256Hex(secret: string, data: string): Promise<string> {
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(data));
-  return Array.from(new Uint8Array(sig))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-async function callComlink<T>(
-  env: Env,
-  path: string,
-  payload: Record<string, unknown> = {},
-): Promise<T> {
-  const baseUrl = env.COMLINK_URL.replace(/\/$/, "");
-  const bodyStr = JSON.stringify({ payload });
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
-
-  // HMAC-Signierung anhängen, falls ACCESS_KEY & SECRET_KEY gesetzt sind
-  if (env.ACCESS_KEY && env.SECRET_KEY) {
-    const reqTime = String(Date.now());
-    const bodyHash = await sha256Hex(bodyStr);
-    const stringToSign = `${reqTime}POST${path}${bodyHash}`;
-    const signature = await hmacSha256Hex(env.SECRET_KEY, stringToSign);
-
-    headers["X-Date"] = reqTime;
-    headers["Authorization"] = `HMAC-SHA256 Credential=${env.ACCESS_KEY},Signature=${signature}`;
-  }
-
-  const res = await fetch(`${baseUrl}${path}`, {
-    method: "POST",
-    headers,
-    body: bodyStr,
-  });
-
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Comlink ${path} failed (${res.status}): ${errText}`);
-  }
-
-  return res.json() as Promise<T>;
-}
-
 // --- 5. Hilfsfunktionen ---
 
-const CHECK_INTERVAL_MS = 15 * 60 * 1000; // 15 Minuten
-
-async function withRetry<T>(fn: () => Promise<T>, retries = 2, delayMs = 3000): Promise<T> {
-  for (let i = 0; i <= retries; i++) {
-    try {
-      return await fn();
-    } catch (err) {
-      if (i === retries) throw err;
-      await new Promise((resolve) => setTimeout(resolve, delayMs));
-    }
-  }
-  throw new Error("Retry failed");
-}
+const CHECK_INTERVAL_MS = 60 * 60 * 1000; // 1 Stunde
 
 function cleanLocText(text?: string): string {
   if (!text) return "";
@@ -184,7 +47,7 @@ function parseLocalization(rawLoc: unknown): Record<string, string> {
 
 // --- 6. Cloudflare Pages Function Handler ---
 
-export const onRequestGet: PagesFunction<Env> = async (context) => {
+export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) => {
   const { request, env } = context;
   const url = new URL(request.url);
   const clientVersion = url.searchParams.get("version");
@@ -204,7 +67,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     const now = Date.now();
     let currentVersion = meta?.version;
 
-    // 3. Railway nur aufwecken, wenn keine Daten vorhanden oder > 15 Min. vergangen
+    // 3. Railway nur aufwecken, wenn keine Daten vorhanden oder > 1 Stunde vergangen
     if (!currentVersion || !meta?.lastCheckedAt || now - meta.lastCheckedAt > CHECK_INTERVAL_MS) {
       const latestMeta = await withRetry(() =>
         callComlink<{
@@ -217,21 +80,21 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
 
       if (latestVersion !== currentVersion) {
         // Segmente sequenziell abrufen (schont das 0,5-GB-RAM-Limit auf Railway)
-        const seg4 = await withRetry(() =>
+        const segment4 = await withRetry(() =>
           callComlink<GameDataSegment>(env, "/data", {
             version: latestVersion,
             includePveUnits: false,
             requestSegment: 4,
           }),
         );
-        const seg2 = await withRetry(() =>
+        const segment2 = await withRetry(() =>
           callComlink<GameDataSegment>(env, "/data", {
             version: latestVersion,
             includePveUnits: false,
             requestSegment: 2,
           }),
         );
-        const seg1 = await withRetry(() =>
+        const segment1 = await withRetry(() =>
           callComlink<GameDataSegment>(env, "/data", {
             version: latestVersion,
             includePveUnits: false,
@@ -239,9 +102,9 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
           }),
         );
 
-        const allRules = seg1.battleTargetingRule ?? seg4.battleTargetingRule ?? [];
-        const allCategories = seg1.category ?? seg4.category ?? [];
-        const affixTemplateSets = seg4.datacronAffixTemplateSet ?? [];
+        const allRules = segment1.battleTargetingRule ?? segment4.battleTargetingRule ?? [];
+        const allCategories = segment1.category ?? segment4.category ?? [];
+        const affixTemplateSets = segment4.datacronAffixTemplateSet ?? [];
 
         // Lokalisierung laden & parsen (unzip: true liefert JSON-Map der Dateien)
         const locBundle = await withRetry(() =>
@@ -264,7 +127,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
 
         // Lookup-Maps aufbauen
         const abilityMap = new Map<string, RawAbility>();
-        for (const ab of seg2.ability ?? []) {
+        for (const ab of segment2.ability ?? []) {
           if (neededAbilityIds.has(ab.id)) {
             abilityMap.set(ab.id, ab);
           }
@@ -317,8 +180,8 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
 
         const datacronData: DatacronResponsePayload = {
           version: latestVersion,
-          datacronSet: seg4.datacronSet ?? [],
-          datacronTemplate: seg4.datacronTemplate ?? [],
+          datacronSet: segment4.datacronSet ?? [],
+          datacronTemplate: segment4.datacronTemplate ?? [],
           affixes: affixesById,
         };
         await env.MMDC.put("datacrons:data", JSON.stringify(datacronData));
