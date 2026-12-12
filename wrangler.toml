@@ -6,5 +6,7 @@ compatibility_flags = ["nodejs_compat"]
 [[kv_namespaces]]
 binding = "MMDC"
 id = "c394804682da48648ee29bf3e142bb76"
+
+[[kv_namespaces]]
 binding = "MMUT"
 id = "5ee4292b02ca488cbcfe4144f744402e"
