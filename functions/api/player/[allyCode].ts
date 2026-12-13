@@ -6,6 +6,7 @@ interface PlayerResponse {
   allyCode: string;
   guildName?: string;
   rosterUnit: unknown[];
+  datacron?: unknown;
 }
 
 const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) => {
@@ -53,6 +54,7 @@ const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) => {
         allyCode: playerData.allyCode,
         guildName: playerData.guildName,
         roster: calculatedRoster,
+        datacron: playerData.datacron,
       }),
       {
         status: 200,
