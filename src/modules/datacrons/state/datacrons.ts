@@ -14,6 +14,13 @@ import { filterDatacrons, type DatacronSet } from "../domain/DatacronFilter";
 import DatacronSets from "../DatacronSets.json";
 import type { Datacron, DatacronById } from "../domain/Datacrons";
 
+const WORKER_BASE_URL = "https://mods-manager.pages.dev";
+const API_URL = !import.meta.env.DEV
+  ? new URL("/api/datacrons", window.location.origin)
+  : import.meta.env.VITE_NoMock
+    ? new URL("/api/datacrons", WORKER_BASE_URL)
+    : new URL("/datacronsMock", "http://localhost:3005");
+
 const datacrons$: ObservableObject<DatacronsObservable> = observable<DatacronsObservable>({
   persistedData: getInitialDatacrons(),
   datacronByIdForActiveAllycode: () => {
@@ -287,9 +294,8 @@ const datacrons$: ObservableObject<DatacronsObservable> = observable<DatacronsOb
   },
   fetchGamedata: async (savedVersion = null) => {
     // 1. URL zusammenbauen (mit ?version=..., falls bereits Daten vorhanden sind)
-    const url = new URL("/api/datacrons", window.location.origin);
     if (savedVersion) {
-      url.searchParams.set("version", savedVersion);
+      API_URL.searchParams.set("version", savedVersion);
     }
 
     // 2. Request absenden (mit Timeout für eventuelle Railway Cold-Starts)
@@ -297,7 +303,7 @@ const datacrons$: ObservableObject<DatacronsObservable> = observable<DatacronsOb
     const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 Sek.
 
     try {
-      const response = await fetch(url.toString(), {
+      const response = await fetch(API_URL.toString(), {
         method: "GET",
         signal: controller.signal,
       });
