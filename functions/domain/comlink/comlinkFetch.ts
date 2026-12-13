@@ -64,35 +64,11 @@ async function callComlink<T>(
   path: string,
   payload: Record<string, unknown> = {},
 ): Promise<T> {
-  const baseUrl = env.COMLINK_URL.replace(/\/$/, "");
-  const bodyStr = JSON.stringify({ payload });
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
-
-  // HMAC-Signierung anhängen, falls ACCESS_KEY & SECRET_KEY gesetzt sind
-  if (env.ACCESS_KEY && env.SECRET_KEY) {
-    const reqTime = String(Date.now());
-    const bodyHash = await sha256Hex(bodyStr);
-    const stringToSign = `${reqTime}POST${path}${bodyHash}`;
-    const signature = await hmacSha256Hex(env.SECRET_KEY, stringToSign);
-
-    headers["X-Date"] = reqTime;
-    headers["Authorization"] = `HMAC-SHA256 Credential=${env.ACCESS_KEY},Signature=${signature}`;
+  if (!env.COMLINK_URL) {
+    throw new Error("COMLINK_URL is not configured");
   }
 
-  const res = await fetch(`${baseUrl}${path}`, {
-    method: "POST",
-    headers,
-    body: bodyStr,
-  });
-
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Comlink ${path} failed (${res.status}): ${errText}`);
-  }
-
-  return res.json() as Promise<T>;
+  return signedPost<T>(env.COMLINK_URL, path, { payload }, env);
 }
 
 async function withRetry<T>(fn: () => Promise<T>, retries = 2, delayMs = 3000): Promise<T> {
