@@ -218,8 +218,9 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
+    const stack = err instanceof Error ? err.stack : undefined;
     return new Response(
-      JSON.stringify({ error: "Failed to fetch datacron game data", details: message }),
+      JSON.stringify({ error: "Failed to fetch datacron game data", details: message, stack }),
       {
         status: 502,
         headers: { "Content-Type": "application/json" },
