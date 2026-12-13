@@ -59,16 +59,16 @@ async function signedPost<T>(
   return res.json() as Promise<T>;
 }
 
-async function callComlink<T>(
+function callComlink<T>(
   env: ComlinkEnvironment,
   path: string,
   payload: Record<string, unknown> = {},
+  extraBody: Record<string, unknown> = {},
 ): Promise<T> {
   if (!env.COMLINK_URL) {
     throw new Error("COMLINK_URL is not configured");
   }
-
-  return signedPost<T>(env.COMLINK_URL, path, { payload }, env);
+  return signedPost<T>(env.COMLINK_URL, path, { payload, ...extraBody }, env);
 }
 
 async function withRetry<T>(fn: () => Promise<T>, retries = 2, delayMs = 3000): Promise<T> {
