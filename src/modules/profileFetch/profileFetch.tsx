@@ -32,6 +32,8 @@ import { cloneMod, type Mod } from "#/domain/Mod";
 import { characterSettings } from "../../constants/characterSettings";
 import { OptimizationPlan } from "../../domain/OptimizationPlan";
 
+const PLAYER_ENDPOINT = "https://mods-manager.pages.dev/api/player/";
+
 function isValidCompilation(
   compilation$: Observable<Compilation> | Observable<Compilation | undefined>,
 ): compilation$ is Observable<Compilation> {
@@ -58,7 +60,39 @@ function updateTarget(characterId: string, newTarget: OptimizationPlan) {
     }
   }
 }
+type FetchedComlinkProfile = {
+  allycode: string;
+} & Record<string, unknown>;
 
+async function fetchComlinkProfile(allycode: string): Promise<FetchedComlinkProfile> {
+  // 1. URL zusammenbauen (mit ?version=..., falls bereits Daten vorhanden sind)
+  const API_URL = new URL(allycode, PLAYER_ENDPOINT);
+
+  // 2. Request absenden (mit Timeout für eventuelle Railway Cold-Starts)
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 Sek.
+
+  try {
+    const response = await fetch(API_URL.toString(), {
+      method: "GET",
+      signal: controller.signal,
+    });
+
+    // 4. Fehler abfangen (z. B. 403 oder 502)
+    if (!response.ok) {
+      throw new Error(`HTTP-Fehler: ${response.status}`);
+    }
+
+    // 5. Fall B: 200 OK -> Neue Daten liegen vor
+    const freshData = await response.json();
+    return {
+      allycode,
+      data: freshData, // Enthält: { version, datacronSet, datacronTemplate, affixes }
+    };
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
 /**
  * Collect all the information needed for the optimizer for a player
  * @param allycode {string}
@@ -79,6 +113,7 @@ export async function refreshPlayerData(
   const cleanedAllycode = cleanAllycode(allycode);
   let profile: FetchedGIMOProfile;
   let fullProfile: FetchedFullGIMOProfile;
+  let comlinkProfile: FetchedComlinkProfile;
   let _datacrons: { updated: boolean; data: any };
 
   const messages: string[] = [];
@@ -146,12 +181,14 @@ export async function refreshPlayerData(
 
   // Then, fetch the player's data from HotUtils
   try {
-    [profile, fullProfile, _datacrons] = await Promise.all([
+    [profile, fullProfile, comlinkProfile, _datacrons] = await Promise.all([
       hotutils$.fetchProfile(cleanedAllycode),
       hotutils$.fetchFullProfile(cleanedAllycode),
+      fetchComlinkProfile(cleanedAllycode),
       datacrons$.fetchGamedata(),
     ]);
 
+    console.log(comlinkProfile);
     // Process all of the data that's been collected
 
     // If we used a HotUtils session, then the mods returned are all the mods a player has.
