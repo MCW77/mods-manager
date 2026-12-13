@@ -1,8 +1,8 @@
 import { ComlinkEnvironment } from "./ComlinkEnvironment";
 
-async function sha256Hex(data: string): Promise<string> {
+async function md5Hex(data: string): Promise<string> {
   const encoded = new TextEncoder().encode(data);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", encoded);
+  const hashBuffer = await crypto.subtle.digest("MD5", encoded);
   return Array.from(new Uint8Array(hashBuffer))
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
@@ -37,7 +37,7 @@ async function signedPost<T>(
 
   if (env.ACCESS_KEY && env.SECRET_KEY) {
     const reqTime = String(Date.now());
-    const bodyHash = await sha256Hex(bodyStr);
+    const bodyHash = await md5Hex(bodyStr);
     const stringToSign = `${reqTime}POST${path}${bodyHash}`;
     const signature = await hmacSha256Hex(env.SECRET_KEY, stringToSign);
 
