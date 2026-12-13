@@ -108,10 +108,12 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
 
         // Lokalisierung laden & parsen (unzip: true liefert JSON-Map der Dateien)
         const locBundle = await withRetry(() =>
-          callComlink<Record<string, unknown>>(env, "/localization", {
-            id: latestMeta.latestLocalizationBundleVersion,
-            unzip: true,
-          }),
+          callComlink<Record<string, unknown>>(
+            env,
+            "/localization",
+            { id: `${latestMeta.latestLocalizationBundleVersion}:ENG_US` },
+            { unzip: true },
+          ),
         );
         const locStrings = parseLocalization(locBundle["Loc_ENG_US.txt"]);
 
