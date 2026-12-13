@@ -1,10 +1,10 @@
-import type { ResolvedAffix } from "../../domain/comlink/Affix";
-import type { BattleTargetingRule } from "../../domain/comlink/BattleTargetingRule";
-import type { Category } from "../../domain/comlink/Category";
-import type { ComlinkEnvironment } from "../../domain/comlink/ComlinkEnvironment";
-import { callComlink, withRetry } from "../../domain/comlink/comlinkFetch";
-import type { GameDataSegment } from "../../domain/comlink/GameDataSegment";
-import type { RawAbility } from "../../domain/comlink/RawAbility";
+import type { ResolvedAffix } from "../domain/comlink/Affix";
+import type { BattleTargetingRule } from "../domain/comlink/BattleTargetingRule";
+import type { Category } from "../domain/comlink/Category";
+import type { ComlinkEnvironment } from "../domain/comlink/ComlinkEnvironment";
+import { callComlink, withRetry } from "../domain/comlink/comlinkFetch";
+import type { GameDataSegment } from "../domain/comlink/GameDataSegment";
+import type { RawAbility } from "../domain/comlink/RawAbility";
 
 interface KvMeta {
   version: string;
