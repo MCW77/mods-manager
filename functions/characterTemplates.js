@@ -28,7 +28,7 @@ export async function onRequest(context) {
         method: "GET",
         headers: {
           "content-type": "application/json",
-          "x-gg-bot-access": env["swgohgg-apikey"],
+          "x-gg-bot-access": env["SWGOHGG_APIKEY"],
         },
       });
 
