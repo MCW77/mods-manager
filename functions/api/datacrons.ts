@@ -156,6 +156,195 @@ async function fetchLocalization(
   return parseLocalization(locBundle["Loc_ENG_US.txt"]);
 }
 
+async function syncDatacrons(
+  env: ComlinkEnvironment,
+  oldLastCheckedAt: number,
+  existingVersion?: string,
+): Promise<string | undefined> {
+  const now = Date.now();
+  try {
+    if (existingVersion) {
+      await env.MMDC.put(
+        "datacrons:meta",
+        JSON.stringify({ version: existingVersion, lastCheckedAt: now }),
+      );
+    }
+
+    const latestMeta = await withRetry(() =>
+      callComlink<{ latestGamedataVersion: string; latestLocalizationBundleVersion: string }>(
+        env,
+        "/metadata",
+      ),
+    );
+
+    if (latestMeta.latestGamedataVersion !== existingVersion) {
+      // Hier deine bestehende Segment-Abfrage, Lokalisierung & env.MMDC.put("datacrons:data", ...)
+      console.log("4.4", "New version detected, fetching game data segments...");
+      // Segmente sequenziell abrufen (schont das 0,5-GB-RAM-Limit auf Railway)
+      const segment4 = await fetchSegment4Data(env, latestMeta.latestGamedataVersion);
+      console.log("5", {
+        segment4: {
+          datacronSetCount: segment4.datacronSet.length,
+          affixTemplateSetsCount: segment4.affixTemplateSets.length,
+        },
+      });
+
+      const affixTemplateSets = segment4.affixTemplateSets ?? [];
+      const rawDatacronSets = segment4.datacronSet ?? [];
+
+      // Benötigte abilityIds und ruleIds sammeln
+      const neededAbilityIds = new Set<string>();
+      const neededRuleIds = new Set<string>();
+
+      for (const affixTemplateSet of affixTemplateSets) {
+        for (const affix of affixTemplateSet.affix ?? []) {
+          if (affix.abilityId) neededAbilityIds.add(affix.abilityId);
+          if (affix.targetRule) neededRuleIds.add(affix.targetRule);
+        }
+      }
+
+      // Benötigte materialIds aus allen DatacronSets sammeln
+      const neededMaterialIds = new Set<string>();
+      for (const rawDatacronSet of rawDatacronSets) {
+        for (const setMaterial of rawDatacronSet.setMaterial ?? []) {
+          if (setMaterial.materialId) neededMaterialIds.add(setMaterial.materialId);
+        }
+      }
+
+      console.log("6", { neededAbilityIds, neededRuleIds, neededMaterialIds });
+      const segment2 = await fetchSegment2Data(
+        env,
+        latestMeta.latestGamedataVersion,
+        neededAbilityIds,
+      );
+      console.log("7", { segment2: { abilityMapCount: segment2.abilityMap.size } });
+      const segment1 = await fetchSegment1Data(
+        env,
+        latestMeta.latestGamedataVersion,
+        neededRuleIds,
+        neededMaterialIds,
+      );
+      console.log("8", {
+        segment1: {
+          targetingRuleMapCount: segment1.targetingRuleMap.size,
+          categoriesByIdCount: segment1.categoriesById.size,
+          materialsByIdCount: segment1.materialsById.size,
+        },
+      });
+      // Lokalisierung laden & parsen (unzip: true liefert JSON-Map der Dateien)
+      const locStrings = await fetchLocalization(env, latestMeta.latestLocalizationBundleVersion);
+      console.log("9", { locStrings: Object.keys(locStrings).length });
+
+      // DatacronSets in dein { [id]: ResolvedDatacronSet }-Format umwandeln
+      const datacronSetsById: Record<string, ResolvedDatacronSet> = {};
+
+      for (const rawDatacronSet of rawDatacronSets) {
+        const setMaterials: Record<string, ResolvedSetMaterial> = {};
+
+        for (const setMaterial of rawDatacronSet.setMaterial ?? []) {
+          const material = segment1.materialsById.get(setMaterial.materialId);
+          const matName = material?.nameKey
+            ? cleanLocText(locStrings[material.nameKey])
+            : setMaterial.materialId;
+          let matIcon = material?.iconKey ?? "";
+          if (matIcon && !matIcon.endsWith(".png")) {
+            matIcon = `${matIcon}.png`;
+          }
+
+          setMaterials[setMaterial.materialId] = {
+            displayName: matName,
+            icon: matIcon,
+          };
+        }
+
+        datacronSetsById[String(rawDatacronSet.id)] = {
+          id: rawDatacronSet.id,
+          displayName:
+            cleanLocText(locStrings[rawDatacronSet.displayName]) || rawDatacronSet.displayName,
+          expirationTimeMs: Number(rawDatacronSet.expirationTimeMs),
+          icon: rawDatacronSet.icon,
+          tier: rawDatacronSet.tier ?? [],
+          detailPrefab: rawDatacronSet.detailPrefab,
+          setMaterial: rawDatacronSet.setMaterial ?? [],
+          focusedTier: rawDatacronSet.focusedTier ?? [],
+          setMaterials,
+        };
+      }
+      console.log("10", { datacronSetsByIdCount: Object.keys(datacronSetsById).length });
+
+      const resolveTargetParam = (
+        targetRuleId: string,
+      ): { targetText: string; targetCategory: string } => {
+        if (!targetRuleId) return { targetText: "", targetCategory: "" };
+        const rule = segment1.targetingRuleMap.get(targetRuleId);
+        const includedCats = (rule?.category?.category ?? []).filter((c) => !c.exclude);
+        if (includedCats.length === 0) return { targetText: "", targetCategory: "" };
+
+        const firstCatId = includedCats[0].categoryId;
+        const catObj = segment1.categoriesById.get(firstCatId);
+        const targetText = catObj?.descKey ? cleanLocText(locStrings[catObj.descKey]) : "";
+        return { targetText, targetCategory: firstCatId };
+      };
+      console.log("11", { resolveTargetParam: resolveTargetParam("targetRule_1") });
+
+      // Affixes aufbauen & {0} ersetzen
+      const affixesById: Record<string, ResolvedAffix[]> = {};
+
+      for (const templateSet of affixTemplateSets) {
+        affixesById[templateSet.id] = (templateSet.affix ?? []).map((affix) => {
+          const ability = affix.abilityId
+            ? (segment2.abilityMap.get(affix.abilityId) ?? null)
+            : null;
+          const { targetText, targetCategory } = resolveTargetParam(affix.targetRule);
+
+          let name = ability?.nameKey ? cleanLocText(locStrings[ability.nameKey]) : "";
+          let description = ability?.descKey ? cleanLocText(locStrings[ability.descKey]) : "";
+
+          if (targetText) {
+            name = name.replace(/\{0\}/g, targetText);
+            description = description.replace(/\{0\}/g, targetText);
+          }
+
+          return {
+            ...affix,
+            name,
+            description,
+            targetCategory,
+            abilityData: ability,
+          };
+        });
+      }
+      console.log("12", { affixesByIdCount: Object.keys(affixesById).length });
+
+      const datacronData: DatacronResponsePayload = {
+        version: latestMeta.latestGamedataVersion,
+        datacronSet: datacronSetsById,
+        datacronTemplate: segment4.datacronTemplate ?? [],
+        affixes: affixesById,
+      };
+      await env.MMDC.put("datacrons:data", JSON.stringify(datacronData));
+      await env.MMDC.put(
+        "datacrons:meta",
+        JSON.stringify({
+          version: latestMeta.latestGamedataVersion,
+          lastCheckedAt: now,
+        } satisfies KvMeta),
+      );
+    }
+
+    return latestMeta.latestGamedataVersion;
+  } catch (err) {
+    console.error("Background datacron sync failed:", err);
+    if (existingVersion) {
+      await env.MMDC.put(
+        "datacrons:meta",
+        JSON.stringify({ version: existingVersion, lastCheckedAt: oldLastCheckedAt }),
+      );
+    }
+    return existingVersion;
+  }
+}
+
 // --- 6. Cloudflare Pages Function Handler ---
 
 export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) => {
@@ -163,7 +352,6 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
   const url = new URL(request.url);
   const clientVersion = url.searchParams.get("version");
   console.log("1");
-
   // 1. CORS / Origin-Check
   const origin = request.headers.get("Origin");
   if (origin && env.ALLOWED_ORIGIN && origin !== env.ALLOWED_ORIGIN) {
@@ -177,172 +365,16 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
   try {
     // 2. Metadaten aus KV prüfen
     const meta = await env.MMDC.get<KvMeta>("datacrons:meta", { type: "json" });
-    const now = Date.now();
     let currentVersion = meta?.version;
-    console.log("3", { currentVersion, lastCheckedAt: meta?.lastCheckedAt, now });
+    const isStale = !meta?.lastCheckedAt || Date.now() - meta.lastCheckedAt > CHECK_INTERVAL_MS;
+    console.log("3", { currentVersion, lastCheckedAt: meta?.lastCheckedAt });
 
-    // 3. Railway nur aufwecken, wenn keine Daten vorhanden oder > 1 Stunde vergangen
-    if (!currentVersion || !meta?.lastCheckedAt || now - meta.lastCheckedAt > CHECK_INTERVAL_MS) {
-      const latestMeta = await withRetry(() =>
-        callComlink<{
-          latestGamedataVersion: string;
-          latestLocalizationBundleVersion: string;
-        }>(env, "/metadata"),
-      );
-
-      const latestVersion = latestMeta.latestGamedataVersion;
-      console.log("4.1", `latestVersion: ${latestVersion}`);
-      console.log("4.2", `currentVersion: ${currentVersion}`);
-      console.log("4.3", `lastCheckedAt: ${meta?.lastCheckedAt}`);
-
-      if (latestVersion !== currentVersion) {
-        console.log("4.4", "New version detected, fetching game data segments...");
-        // Segmente sequenziell abrufen (schont das 0,5-GB-RAM-Limit auf Railway)
-        const segment4 = await fetchSegment4Data(env, latestVersion);
-        console.log("5", {
-          segment4: {
-            datacronSetCount: segment4.datacronSet.length,
-            affixTemplateSetsCount: segment4.affixTemplateSets.length,
-          },
-        });
-
-        const affixTemplateSets = segment4.affixTemplateSets ?? [];
-        const rawDatacronSets = segment4.datacronSet ?? [];
-
-        // Benötigte abilityIds und ruleIds sammeln
-        const neededAbilityIds = new Set<string>();
-        const neededRuleIds = new Set<string>();
-
-        for (const affixTemplateSet of affixTemplateSets) {
-          for (const affix of affixTemplateSet.affix ?? []) {
-            if (affix.abilityId) neededAbilityIds.add(affix.abilityId);
-            if (affix.targetRule) neededRuleIds.add(affix.targetRule);
-          }
-        }
-
-        // Benötigte materialIds aus allen DatacronSets sammeln
-        const neededMaterialIds = new Set<string>();
-        for (const rawDatacronSet of rawDatacronSets) {
-          for (const setMaterial of rawDatacronSet.setMaterial ?? []) {
-            if (setMaterial.materialId) neededMaterialIds.add(setMaterial.materialId);
-          }
-        }
-
-        console.log("6", { neededAbilityIds, neededRuleIds, neededMaterialIds });
-        const segment2 = await fetchSegment2Data(env, latestVersion, neededAbilityIds);
-        console.log("7", { segment2: { abilityMapCount: segment2.abilityMap.size } });
-        const segment1 = await fetchSegment1Data(
-          env,
-          latestVersion,
-          neededRuleIds,
-          neededMaterialIds,
-        );
-        console.log("8", {
-          segment1: {
-            targetingRuleMapCount: segment1.targetingRuleMap.size,
-            categoriesByIdCount: segment1.categoriesById.size,
-            materialsByIdCount: segment1.materialsById.size,
-          },
-        });
-        // Lokalisierung laden & parsen (unzip: true liefert JSON-Map der Dateien)
-        const locStrings = await fetchLocalization(env, latestMeta.latestLocalizationBundleVersion);
-        console.log("9", { locStrings: Object.keys(locStrings).length });
-
-        // DatacronSets in dein { [id]: ResolvedDatacronSet }-Format umwandeln
-        const datacronSetsById: Record<string, ResolvedDatacronSet> = {};
-
-        for (const rawDatacronSet of rawDatacronSets) {
-          const setMaterials: Record<string, ResolvedSetMaterial> = {};
-
-          for (const setMaterial of rawDatacronSet.setMaterial ?? []) {
-            const material = segment1.materialsById.get(setMaterial.materialId);
-            const matName = material?.nameKey
-              ? cleanLocText(locStrings[material.nameKey])
-              : setMaterial.materialId;
-            let matIcon = material?.iconKey ?? "";
-            if (matIcon && !matIcon.endsWith(".png")) {
-              matIcon = `${matIcon}.png`;
-            }
-
-            setMaterials[setMaterial.materialId] = {
-              displayName: matName,
-              icon: matIcon,
-            };
-          }
-
-          datacronSetsById[String(rawDatacronSet.id)] = {
-            id: rawDatacronSet.id,
-            displayName:
-              cleanLocText(locStrings[rawDatacronSet.displayName]) || rawDatacronSet.displayName,
-            expirationTimeMs: Number(rawDatacronSet.expirationTimeMs),
-            icon: rawDatacronSet.icon,
-            tier: rawDatacronSet.tier ?? [],
-            detailPrefab: rawDatacronSet.detailPrefab,
-            setMaterial: rawDatacronSet.setMaterial ?? [],
-            focusedTier: rawDatacronSet.focusedTier ?? [],
-            setMaterials,
-          };
-        }
-        console.log("10", { datacronSetsByIdCount: Object.keys(datacronSetsById).length });
-
-        const resolveTargetParam = (
-          targetRuleId: string,
-        ): { targetText: string; targetCategory: string } => {
-          if (!targetRuleId) return { targetText: "", targetCategory: "" };
-          const rule = segment1.targetingRuleMap.get(targetRuleId);
-          const includedCats = (rule?.category?.category ?? []).filter((c) => !c.exclude);
-          if (includedCats.length === 0) return { targetText: "", targetCategory: "" };
-
-          const firstCatId = includedCats[0].categoryId;
-          const catObj = segment1.categoriesById.get(firstCatId);
-          const targetText = catObj?.descKey ? cleanLocText(locStrings[catObj.descKey]) : "";
-          return { targetText, targetCategory: firstCatId };
-        };
-        console.log("11", { resolveTargetParam: resolveTargetParam("targetRule_1") });
-
-        // Affixes aufbauen & {0} ersetzen
-        const affixesById: Record<string, ResolvedAffix[]> = {};
-
-        for (const templateSet of affixTemplateSets) {
-          affixesById[templateSet.id] = (templateSet.affix ?? []).map((affix) => {
-            const ability = affix.abilityId
-              ? (segment2.abilityMap.get(affix.abilityId) ?? null)
-              : null;
-            const { targetText, targetCategory } = resolveTargetParam(affix.targetRule);
-
-            let name = ability?.nameKey ? cleanLocText(locStrings[ability.nameKey]) : "";
-            let description = ability?.descKey ? cleanLocText(locStrings[ability.descKey]) : "";
-
-            if (targetText) {
-              name = name.replace(/\{0\}/g, targetText);
-              description = description.replace(/\{0\}/g, targetText);
-            }
-
-            return {
-              ...affix,
-              name,
-              description,
-              targetCategory,
-              abilityData: ability,
-            };
-          });
-        }
-        console.log("12", { affixesByIdCount: Object.keys(affixesById).length });
-
-        const datacronData: DatacronResponsePayload = {
-          version: latestVersion,
-          datacronSet: datacronSetsById,
-          datacronTemplate: segment4.datacronTemplate ?? [],
-          affixes: affixesById,
-        };
-        await env.MMDC.put("datacrons:data", JSON.stringify(datacronData));
-        currentVersion = latestVersion;
-      }
-      await env.MMDC.put(
-        "datacrons:meta",
-        JSON.stringify({ version: currentVersion, lastCheckedAt: now } satisfies KvMeta),
-      );
+    if (!currentVersion) {
+      currentVersion = await syncDatacrons(env, meta?.lastCheckedAt ?? 0);
+    } else if (isStale) {
+      context.waitUntil(syncDatacrons(env, meta?.lastCheckedAt ?? 0, currentVersion));
     }
+
     // 4. Frontend hat bereits die aktuelle Version -> 304 Not Modified
     if (clientVersion && clientVersion === currentVersion) {
       return new Response(null, {
