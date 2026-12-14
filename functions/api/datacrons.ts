@@ -123,6 +123,11 @@ async function fetchSegment4Data(env: ComlinkEnvironment, version: string) {
       requestSegment: 4,
     }),
   );
+  console.log("Fetched segment 4 data:", {
+    datacronSetCount: segment4.datacronSet?.length ?? 0,
+    datacronTemplateCount: segment4.datacronTemplate?.length ?? 0,
+    affixTemplateSetsCount: segment4.datacronAffixTemplateSet?.length ?? 0,
+  });
 
   // Nur das extrahieren, was wir wirklich brauchen:
   return {
@@ -182,9 +187,12 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
       );
 
       const latestVersion = latestMeta.latestGamedataVersion;
-      console.log("4", { latestVersion, currentVersion, lastCheckedAt: meta?.lastCheckedAt, now });
+      console.log("4.1", `latestVersion: ${latestVersion}`);
+      console.log("4.2", `currentVersion: ${currentVersion}`);
+      console.log("4.3", `lastCheckedAt: ${meta?.lastCheckedAt}`);
 
       if (latestVersion !== currentVersion) {
+        console.log("4.4", "New version detected, fetching game data segments...");
         // Segmente sequenziell abrufen (schont das 0,5-GB-RAM-Limit auf Railway)
         const segment4 = await fetchSegment4Data(env, latestVersion);
         console.log("5", {
