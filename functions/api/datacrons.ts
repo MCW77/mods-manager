@@ -153,6 +153,7 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
   const { request, env } = context;
   const url = new URL(request.url);
   const clientVersion = url.searchParams.get("version");
+  console.log("1");
 
   // 1. CORS / Origin-Check
   const origin = request.headers.get("Origin");
@@ -162,12 +163,14 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
       headers: { "Content-Type": "application/json" },
     });
   }
+  console.log("2");
 
   try {
     // 2. Metadaten aus KV prüfen
     const meta = await env.MMDC.get<KvMeta>("datacrons:meta", { type: "json" });
     const now = Date.now();
     let currentVersion = meta?.version;
+    console.log("3", { currentVersion, lastCheckedAt: meta?.lastCheckedAt, now });
 
     // 3. Railway nur aufwecken, wenn keine Daten vorhanden oder > 1 Stunde vergangen
     if (!currentVersion || !meta?.lastCheckedAt || now - meta.lastCheckedAt > CHECK_INTERVAL_MS) {
@@ -179,10 +182,17 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
       );
 
       const latestVersion = latestMeta.latestGamedataVersion;
+      console.log("4", { latestVersion, currentVersion, lastCheckedAt: meta?.lastCheckedAt, now });
 
       if (latestVersion !== currentVersion) {
         // Segmente sequenziell abrufen (schont das 0,5-GB-RAM-Limit auf Railway)
         const segment4 = await fetchSegment4Data(env, latestVersion);
+        console.log("5", {
+          segment4: {
+            datacronSetCount: segment4.datacronSet.length,
+            affixTemplateSetsCount: segment4.affixTemplateSets.length,
+          },
+        });
 
         const affixTemplateSets = segment4.affixTemplateSets ?? [];
         const rawDatacronSets = segment4.datacronSet ?? [];
@@ -206,16 +216,25 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
           }
         }
 
+        console.log("6", { neededAbilityIds, neededRuleIds, neededMaterialIds });
         const segment2 = await fetchSegment2Data(env, latestVersion, neededAbilityIds);
+        console.log("7", { segment2: { abilityMapCount: segment2.abilityMap.size } });
         const segment1 = await fetchSegment1Data(
           env,
           latestVersion,
           neededRuleIds,
           neededMaterialIds,
         );
-
+        console.log("8", {
+          segment1: {
+            targetingRuleMapCount: segment1.targetingRuleMap.size,
+            categoriesByIdCount: segment1.categoriesById.size,
+            materialsByIdCount: segment1.materialsById.size,
+          },
+        });
         // Lokalisierung laden & parsen (unzip: true liefert JSON-Map der Dateien)
         const locStrings = await fetchLocalization(env, latestMeta.latestLocalizationBundleVersion);
+        console.log("9", { locStrings: Object.keys(locStrings).length });
 
         // DatacronSets in dein { [id]: ResolvedDatacronSet }-Format umwandeln
         const datacronSetsById: Record<string, ResolvedDatacronSet> = {};
@@ -252,6 +271,7 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
             setMaterials,
           };
         }
+        console.log("10", { datacronSetsByIdCount: Object.keys(datacronSetsById).length });
 
         const resolveTargetParam = (
           targetRuleId: string,
@@ -266,6 +286,7 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
           const targetText = catObj?.descKey ? cleanLocText(locStrings[catObj.descKey]) : "";
           return { targetText, targetCategory: firstCatId };
         };
+        console.log("11", { resolveTargetParam: resolveTargetParam("targetRule_1") });
 
         // Affixes aufbauen & {0} ersetzen
         const affixesById: Record<string, ResolvedAffix[]> = {};
@@ -294,6 +315,7 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
             };
           });
         }
+        console.log("12", { affixesByIdCount: Object.keys(affixesById).length });
 
         const datacronData: DatacronResponsePayload = {
           version: latestVersion,
