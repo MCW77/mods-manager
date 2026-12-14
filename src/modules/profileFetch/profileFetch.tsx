@@ -181,12 +181,12 @@ export async function refreshPlayerData(
 
   // Then, fetch the player's data from HotUtils
   try {
-    [profile, fullProfile, comlinkProfile, _datacrons] = await Promise.all([
+    [profile, fullProfile, comlinkProfile] = await Promise.all([
       hotutils$.fetchProfile(cleanedAllycode),
       hotutils$.fetchFullProfile(cleanedAllycode),
       fetchComlinkProfile(cleanedAllycode),
-      datacrons$.fetchGamedata(),
     ]);
+    const _datacrons = await datacrons$.fetchGamedata();
 
     console.log(comlinkProfile);
     // Process all of the data that's been collected
