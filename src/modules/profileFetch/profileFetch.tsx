@@ -186,7 +186,6 @@ export async function refreshPlayerData(
       hotutils$.fetchFullProfile(cleanedAllycode),
       fetchComlinkProfile(cleanedAllycode),
     ]);
-    const _datacrons = await datacrons$.fetchGamedata();
 
     console.log(comlinkProfile);
     // Process all of the data that's been collected
