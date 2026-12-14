@@ -48,6 +48,81 @@ function parseLocalization(rawLoc: unknown): Record<string, string> {
   return map;
 }
 
+async function fetchSegment1Data(
+  env: ComlinkEnvironment,
+  version: string,
+  neededRuleIds: Set<string>,
+) {
+  const segment1 = await withRetry(() =>
+    callComlink<GameDataSegment>(env, "/data", {
+      version,
+      includePveUnits: false,
+      requestSegment: 1,
+    }),
+  );
+
+  const targetingRuleMap = new Map<string, BattleTargetingRule>();
+  const neededCategoryIds = new Set<string>();
+
+  for (const battleTargetingRule of segment1.battleTargetingRule ?? []) {
+    if (neededRuleIds.has(battleTargetingRule.id)) {
+      targetingRuleMap.set(battleTargetingRule.id, battleTargetingRule);
+      for (const category of battleTargetingRule.category?.category ?? []) {
+        if (!category.exclude && category.categoryId) {
+          neededCategoryIds.add(category.categoryId);
+        }
+      }
+    }
+  }
+
+  const categoryMap = new Map<string, Category>();
+  for (const c of segment1.category ?? []) {
+    if (neededCategoryIds.has(c.id)) {
+      categoryMap.set(c.id, c);
+    }
+  }
+
+  return { targetingRuleMap, categoryMap, allMaterials: segment1.material ?? [] };
+}
+
+async function fetchSegment2Data(
+  env: ComlinkEnvironment,
+  version: string,
+  neededIds: Set<string>,
+): Promise<{ abilityMap: Map<string, RawAbility> }> {
+  const segment2 = await withRetry(() =>
+    callComlink<GameDataSegment>(env, "/data", {
+      version,
+      includePveUnits: false,
+      requestSegment: 2,
+    }),
+  );
+
+  const abilityMap = new Map<string, RawAbility>();
+  for (const ability of segment2.ability ?? []) {
+    if (neededIds.has(ability.id)) {
+      abilityMap.set(ability.id, ability);
+    }
+  }
+  return { abilityMap };
+}
+
+async function fetchSegment4Data(env: ComlinkEnvironment, version: string) {
+  const segment4 = await withRetry(() =>
+    callComlink<GameDataSegment>(env, "/data", {
+      version,
+      includePveUnits: false,
+      requestSegment: 4,
+    }),
+  );
+
+  // Nur das extrahieren, was wir wirklich brauchen:
+  return {
+    datacronSet: segment4.datacronSet ?? [],
+    datacronTemplate: segment4.datacronTemplate ?? [],
+    affixTemplateSets: segment4.datacronAffixTemplateSet ?? [],
+  };
+}
 // --- 6. Cloudflare Pages Function Handler ---
 
 export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) => {
@@ -82,42 +157,6 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
       const latestVersion = latestMeta.latestGamedataVersion;
 
       if (latestVersion !== currentVersion) {
-        // Segmente sequenziell abrufen (schont das 0,5-GB-RAM-Limit auf Railway)
-        const segment4 = await withRetry(() =>
-          callComlink<GameDataSegment>(env, "/data", {
-            version: latestVersion,
-            includePveUnits: false,
-            requestSegment: 4,
-          }),
-        );
-        const segment2 = await withRetry(() =>
-          callComlink<GameDataSegment>(env, "/data", {
-            version: latestVersion,
-            includePveUnits: false,
-            requestSegment: 2,
-          }),
-        );
-        const segment1 = await withRetry(() =>
-          callComlink<GameDataSegment>(env, "/data", {
-            version: latestVersion,
-            includePveUnits: false,
-            requestSegment: 1,
-          }),
-        );
-
-        // Segment 3 zusätzlich laden (für material-Definitionen)
-        const segment3 = await withRetry(() =>
-          callComlink<GameDataSegment>(env, "/data", {
-            version: latestVersion,
-            includePveUnits: false,
-            requestSegment: 3,
-          }),
-        );
-
-        const allRules = segment1.battleTargetingRule ?? segment4.battleTargetingRule ?? [];
-        const allCategories = segment1.category ?? segment4.category ?? [];
-        const affixTemplateSets = segment4.datacronAffixTemplateSet ?? [];
-
         // Lokalisierung laden & parsen (unzip: true liefert JSON-Map der Dateien)
         const locBundle = await withRetry(() =>
           callComlink<Record<string, unknown>>(
@@ -129,8 +168,22 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
         );
         const locStrings = parseLocalization(locBundle["Loc_ENG_US.txt"]);
 
-        const allMaterials = segment3.material ?? segment4.material ?? [];
+        // Segmente sequenziell abrufen (schont das 0,5-GB-RAM-Limit auf Railway)
+        const segment4 = await fetchSegment4Data(env, latestVersion);
+
+        const affixTemplateSets = segment4.affixTemplateSets ?? [];
         const rawDatacronSets = segment4.datacronSet ?? [];
+
+        // Benötigte abilityIds und ruleIds sammeln
+        const neededAbilityIds = new Set<string>();
+        const neededRuleIds = new Set<string>();
+
+        for (const affixTemplateSet of affixTemplateSets) {
+          for (const affix of affixTemplateSet.affix ?? []) {
+            if (affix.abilityId) neededAbilityIds.add(affix.abilityId);
+            if (affix.targetRule) neededRuleIds.add(affix.targetRule);
+          }
+        }
 
         // Benötigte materialIds aus allen DatacronSets sammeln
         const neededMaterialIds = new Set<string>();
@@ -140,8 +193,11 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
           }
         }
 
+        const segment2 = await fetchSegment2Data(env, latestVersion, neededAbilityIds);
+        const segment1 = await fetchSegment1Data(env, latestVersion, neededRuleIds);
+
         const materialMap = new Map<string, RawMaterial>();
-        for (const material of allMaterials) {
+        for (const material of segment1.allMaterials) {
           if (neededMaterialIds.has(material.id)) {
             materialMap.set(material.id, material);
           }
@@ -183,39 +239,16 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
           };
         }
 
-        // Benötigte abilityIds sammeln
-        const neededAbilityIds = new Set<string>();
-        for (const ts of affixTemplateSets) {
-          for (const affix of ts.affix ?? []) {
-            if (affix.abilityId) {
-              neededAbilityIds.add(affix.abilityId);
-            }
-          }
-        }
-
-        // Lookup-Maps aufbauen
-        const abilityMap = new Map<string, RawAbility>();
-        for (const ab of segment2.ability ?? []) {
-          if (neededAbilityIds.has(ab.id)) {
-            abilityMap.set(ab.id, ab);
-          }
-        }
-
-        const targetingRuleMap = new Map<string, BattleTargetingRule>(
-          allRules.map((r) => [r.id, r]),
-        );
-        const categoryMap = new Map<string, Category>(allCategories.map((c) => [c.id, c]));
-
         const resolveTargetParam = (
           targetRuleId: string,
         ): { targetText: string; targetCategory: string } => {
           if (!targetRuleId) return { targetText: "", targetCategory: "" };
-          const rule = targetingRuleMap.get(targetRuleId);
+          const rule = segment1.targetingRuleMap.get(targetRuleId);
           const includedCats = (rule?.category?.category ?? []).filter((c) => !c.exclude);
           if (includedCats.length === 0) return { targetText: "", targetCategory: "" };
 
           const firstCatId = includedCats[0].categoryId;
-          const catObj = categoryMap.get(firstCatId);
+          const catObj = segment1.categoryMap.get(firstCatId);
           const targetText = catObj?.descKey ? cleanLocText(locStrings[catObj.descKey]) : "";
           return { targetText, targetCategory: firstCatId };
         };
@@ -225,7 +258,9 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
 
         for (const templateSet of affixTemplateSets) {
           affixesById[templateSet.id] = (templateSet.affix ?? []).map((affix) => {
-            const ability = affix.abilityId ? (abilityMap.get(affix.abilityId) ?? null) : null;
+            const ability = affix.abilityId
+              ? (segment2.abilityMap.get(affix.abilityId) ?? null)
+              : null;
             const { targetText, targetCategory } = resolveTargetParam(affix.targetRule);
 
             let name = ability?.nameKey ? cleanLocText(locStrings[ability.nameKey]) : "";
