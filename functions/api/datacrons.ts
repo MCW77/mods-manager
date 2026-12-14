@@ -5,6 +5,9 @@ import type { ComlinkEnvironment } from "../domain/comlink/ComlinkEnvironment";
 import { callComlink, withRetry } from "../domain/comlink/comlinkFetch";
 import type { GameDataSegment } from "../domain/comlink/GameDataSegment";
 import type { RawAbility } from "../domain/comlink/RawAbility";
+import { RawMaterial } from "../domain/comlink/RawMaterial";
+import { ResolvedDatacronSet } from "../domain/comlink/ResolvedDatacronSet";
+import { ResolvedSetMaterial } from "../domain/comlink/ResolvedSetMaterial";
 
 interface KvMeta {
   version: string;
@@ -13,7 +16,7 @@ interface KvMeta {
 
 export interface DatacronResponsePayload {
   version: string;
-  datacronSet: unknown[];
+  datacronSet: Record<string, ResolvedDatacronSet>;
   datacronTemplate: unknown[];
   affixes: Record<string, ResolvedAffix[]>;
 }
@@ -102,6 +105,15 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
           }),
         );
 
+        // Segment 3 zusätzlich laden (für material-Definitionen)
+        const segment3 = await withRetry(() =>
+          callComlink<GameDataSegment>(env, "/data", {
+            version: latestVersion,
+            includePveUnits: false,
+            requestSegment: 3,
+          }),
+        );
+
         const allRules = segment1.battleTargetingRule ?? segment4.battleTargetingRule ?? [];
         const allCategories = segment1.category ?? segment4.category ?? [];
         const affixTemplateSets = segment4.datacronAffixTemplateSet ?? [];
@@ -116,6 +128,60 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
           ),
         );
         const locStrings = parseLocalization(locBundle["Loc_ENG_US.txt"]);
+
+        const allMaterials = segment3.material ?? segment4.material ?? [];
+        const rawDatacronSets = segment4.datacronSet ?? [];
+
+        // Benötigte materialIds aus allen DatacronSets sammeln
+        const neededMaterialIds = new Set<string>();
+        for (const rawDatacronSet of rawDatacronSets) {
+          for (const setMaterial of rawDatacronSet.setMaterial ?? []) {
+            if (setMaterial.materialId) neededMaterialIds.add(setMaterial.materialId);
+          }
+        }
+
+        const materialMap = new Map<string, RawMaterial>();
+        for (const material of allMaterials) {
+          if (neededMaterialIds.has(material.id)) {
+            materialMap.set(material.id, material);
+          }
+        }
+
+        // DatacronSets in dein { [id]: ResolvedDatacronSet }-Format umwandeln
+        const datacronSetsById: Record<string, ResolvedDatacronSet> = {};
+
+        for (const rawDatacronSet of rawDatacronSets) {
+          const setMaterials: Record<string, ResolvedSetMaterial> = {};
+
+          for (const setMaterial of rawDatacronSet.setMaterial ?? []) {
+            const material = materialMap.get(setMaterial.materialId);
+            const matName = material?.nameKey
+              ? cleanLocText(locStrings[material.nameKey])
+              : setMaterial.materialId;
+            let matIcon = material?.iconKey ?? "";
+            if (matIcon && !matIcon.endsWith(".png")) {
+              matIcon = `${matIcon}.png`;
+            }
+
+            setMaterials[setMaterial.materialId] = {
+              displayName: matName,
+              icon: matIcon,
+            };
+          }
+
+          datacronSetsById[String(rawDatacronSet.id)] = {
+            id: rawDatacronSet.id,
+            displayName:
+              cleanLocText(locStrings[rawDatacronSet.displayName]) || rawDatacronSet.displayName,
+            expirationTimeMs: Number(rawDatacronSet.expirationTimeMs),
+            icon: rawDatacronSet.icon,
+            tier: rawDatacronSet.tier ?? [],
+            detailPrefab: rawDatacronSet.detailPrefab,
+            setMaterial: rawDatacronSet.setMaterial ?? [],
+            focusedTier: rawDatacronSet.focusedTier ?? [],
+            setMaterials,
+          };
+        }
 
         // Benötigte abilityIds sammeln
         const neededAbilityIds = new Set<string>();
@@ -182,7 +248,7 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
 
         const datacronData: DatacronResponsePayload = {
           version: latestVersion,
-          datacronSet: segment4.datacronSet ?? [],
+          datacronSet: datacronSetsById,
           datacronTemplate: segment4.datacronTemplate ?? [],
           affixes: affixesById,
         };
