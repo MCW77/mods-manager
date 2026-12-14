@@ -45,18 +45,28 @@ async function signedPost<T>(
     headers["Authorization"] = `HMAC-SHA256 Credential=${env.ACCESS_KEY},Signature=${signature}`;
   }
 
-  const res = await fetch(`${cleanBase}${path}`, {
-    method: "POST",
-    headers,
-    body: bodyStr,
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 12000);
 
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Request to ${path} failed (${res.status}): ${errText}`);
+  let response;
+  try {
+    response = await fetch(`${cleanBase}${path}`, {
+      method: "POST",
+      headers,
+      body: bodyStr,
+      signal: controller.signal,
+    });
+    // ...
+  } finally {
+    clearTimeout(timeoutId);
   }
 
-  return res.json() as Promise<T>;
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Request to ${path} failed (${response.status}): ${errText}`);
+  }
+
+  return response.json() as Promise<T>;
 }
 
 function callComlink<T>(
