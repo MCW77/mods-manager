@@ -131,6 +131,22 @@ async function fetchSegment4Data(env: ComlinkEnvironment, version: string) {
     affixTemplateSets: segment4.datacronAffixTemplateSet ?? [],
   };
 }
+
+async function fetchLocalization(
+  env: ComlinkEnvironment,
+  version: string,
+): Promise<Record<string, string>> {
+  const locBundle = await withRetry(() =>
+    callComlink<Record<string, unknown>>(
+      env,
+      "/localization",
+      { id: `${version}:ENG_US` },
+      { unzip: true },
+    ),
+  );
+  return parseLocalization(locBundle["Loc_ENG_US.txt"]);
+}
+
 // --- 6. Cloudflare Pages Function Handler ---
 
 export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) => {
@@ -165,17 +181,6 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
       const latestVersion = latestMeta.latestGamedataVersion;
 
       if (latestVersion !== currentVersion) {
-        // Lokalisierung laden & parsen (unzip: true liefert JSON-Map der Dateien)
-        const locBundle = await withRetry(() =>
-          callComlink<Record<string, unknown>>(
-            env,
-            "/localization",
-            { id: `${latestMeta.latestLocalizationBundleVersion}:ENG_US` },
-            { unzip: true },
-          ),
-        );
-        const locStrings = parseLocalization(locBundle["Loc_ENG_US.txt"]);
-
         // Segmente sequenziell abrufen (schont das 0,5-GB-RAM-Limit auf Railway)
         const segment4 = await fetchSegment4Data(env, latestVersion);
 
@@ -208,6 +213,9 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
           neededRuleIds,
           neededMaterialIds,
         );
+
+        // Lokalisierung laden & parsen (unzip: true liefert JSON-Map der Dateien)
+        const locStrings = await fetchLocalization(env, latestMeta.latestLocalizationBundleVersion);
 
         // DatacronSets in dein { [id]: ResolvedDatacronSet }-Format umwandeln
         const datacronSetsById: Record<string, ResolvedDatacronSet> = {};
