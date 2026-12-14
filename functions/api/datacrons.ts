@@ -52,6 +52,7 @@ async function fetchSegment1Data(
   env: ComlinkEnvironment,
   version: string,
   neededRuleIds: Set<string>,
+  neededMaterialIds: Set<string>,
 ) {
   const segment1 = await withRetry(() =>
     callComlink<GameDataSegment>(env, "/data", {
@@ -75,14 +76,21 @@ async function fetchSegment1Data(
     }
   }
 
-  const categoryMap = new Map<string, Category>();
+  const categoriesById = new Map<string, Category>();
   for (const c of segment1.category ?? []) {
     if (neededCategoryIds.has(c.id)) {
-      categoryMap.set(c.id, c);
+      categoriesById.set(c.id, c);
     }
   }
 
-  return { targetingRuleMap, categoryMap, allMaterials: segment1.material ?? [] };
+  const materialsById = new Map<string, RawMaterial>();
+  for (const material of segment1.material ?? []) {
+    if (neededMaterialIds.has(material.id)) {
+      materialsById.set(material.id, material);
+    }
+  }
+
+  return { targetingRuleMap, categoriesById, materialsById };
 }
 
 async function fetchSegment2Data(
@@ -194,14 +202,12 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
         }
 
         const segment2 = await fetchSegment2Data(env, latestVersion, neededAbilityIds);
-        const segment1 = await fetchSegment1Data(env, latestVersion, neededRuleIds);
-
-        const materialMap = new Map<string, RawMaterial>();
-        for (const material of segment1.allMaterials) {
-          if (neededMaterialIds.has(material.id)) {
-            materialMap.set(material.id, material);
-          }
-        }
+        const segment1 = await fetchSegment1Data(
+          env,
+          latestVersion,
+          neededRuleIds,
+          neededMaterialIds,
+        );
 
         // DatacronSets in dein { [id]: ResolvedDatacronSet }-Format umwandeln
         const datacronSetsById: Record<string, ResolvedDatacronSet> = {};
@@ -210,7 +216,7 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
           const setMaterials: Record<string, ResolvedSetMaterial> = {};
 
           for (const setMaterial of rawDatacronSet.setMaterial ?? []) {
-            const material = materialMap.get(setMaterial.materialId);
+            const material = segment1.materialsById.get(setMaterial.materialId);
             const matName = material?.nameKey
               ? cleanLocText(locStrings[material.nameKey])
               : setMaterial.materialId;
@@ -248,7 +254,7 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
           if (includedCats.length === 0) return { targetText: "", targetCategory: "" };
 
           const firstCatId = includedCats[0].categoryId;
-          const catObj = segment1.categoryMap.get(firstCatId);
+          const catObj = segment1.categoriesById.get(firstCatId);
           const targetText = catObj?.descKey ? cleanLocText(locStrings[catObj.descKey]) : "";
           return { targetText, targetCategory: firstCatId };
         };
