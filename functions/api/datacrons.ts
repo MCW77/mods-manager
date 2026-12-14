@@ -105,6 +105,9 @@ async function fetchSegment2Data(
       requestSegment: 2,
     }),
   );
+  console.log("Fetched segment 2 data:", {
+    abilityCount: segment2.ability?.length ?? 0,
+  });
 
   const abilityMap = new Map<string, RawAbility>();
   for (const ability of segment2.ability ?? []) {
@@ -112,6 +115,7 @@ async function fetchSegment2Data(
       abilityMap.set(ability.id, ability);
     }
   }
+  console.log("Filtered abilities:", { abilityMapCount: abilityMap.size });
   return { abilityMap };
 }
 
