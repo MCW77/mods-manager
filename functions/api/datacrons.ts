@@ -40,7 +40,7 @@ function parseLocalization(rawLoc: unknown): Record<string, string> {
   const map: Record<string, string> = {};
   for (const line of rawLoc.split("\n")) {
     if (!line || line.startsWith("#")) continue;
-    const eqIndex = line.indexOf("=");
+    const eqIndex = line.indexOf("|");
     if (eqIndex > 0) {
       map[line.slice(0, eqIndex).trim()] = line.slice(eqIndex + 1).trim();
     }
