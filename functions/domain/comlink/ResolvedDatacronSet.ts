@@ -1,4 +1,3 @@
-import { RawSetMaterialRef } from "./RawSetMaterialRef";
 import { ResolvedSetMaterial } from "./ResolvedSetMaterial";
 
 interface ResolvedDatacronSet {
@@ -6,10 +5,6 @@ interface ResolvedDatacronSet {
   displayName: string;
   expirationTimeMs: number;
   icon: string;
-  tier: unknown[];
-  detailPrefab: string;
-  setMaterial: RawSetMaterialRef[];
-  focusedTier: unknown[];
   setMaterials: Record<string, ResolvedSetMaterial>;
 }
 
