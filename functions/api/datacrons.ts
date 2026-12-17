@@ -1,13 +1,19 @@
-import type { ResolvedAffix } from "../domain/comlink/Affix";
+import type { GGAffix, MMAffixes, ResolvedAffix } from "../domain/comlink/Affix";
 import type { BattleTargetingRule } from "../domain/comlink/BattleTargetingRule";
 import type { Category } from "../domain/comlink/Category";
 import type { ComlinkEnvironment } from "../domain/comlink/ComlinkEnvironment";
 import { callComlink, withRetry } from "../domain/comlink/comlinkFetch";
 import type { GameDataSegment } from "../domain/comlink/GameDataSegment";
+import { itemIds } from "../domain/comlink/ItemIds";
 import type { RawAbility } from "../domain/comlink/RawAbility";
 import { RawMaterial } from "../domain/comlink/RawMaterial";
 import { ResolvedDatacronSet } from "../domain/comlink/ResolvedDatacronSet";
 import { ResolvedSetMaterial } from "../domain/comlink/ResolvedSetMaterial";
+
+const corsHeaders = {
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+};
 
 interface KvMeta {
   version: string;
@@ -18,7 +24,7 @@ export interface DatacronResponsePayload {
   version: string;
   datacronSet: Record<string, ResolvedDatacronSet>;
   datacronTemplate: unknown[];
-  affixes: Record<string, ResolvedAffix[]>;
+  affixes: MMAffixes;
 }
 
 // --- 5. Hilfsfunktionen ---
@@ -48,97 +54,42 @@ function parseLocalization(rawLoc: unknown): Record<string, string> {
   return map;
 }
 
-async function fetchSegment1Data(
-  env: ComlinkEnvironment,
-  version: string,
-  neededRuleIds: Set<string>,
-  neededMaterialIds: Set<string>,
-) {
-  const segment1 = await withRetry(() =>
-    callComlink<GameDataSegment>(env, "/data", {
-      version,
-      includePveUnits: false,
-      requestSegment: 1,
-    }),
-  );
+async function fetchGGAffixes(env: ComlinkEnvironment) {
+  const url = `https://swgoh.gg/api/datacron-affix-template-sets/`;
 
-  const targetingRuleMap = new Map<string, BattleTargetingRule>();
-  const neededCategoryIds = new Set<string>();
-
-  for (const battleTargetingRule of segment1.battleTargetingRule ?? []) {
-    if (neededRuleIds.has(battleTargetingRule.id)) {
-      targetingRuleMap.set(battleTargetingRule.id, battleTargetingRule);
-      for (const category of battleTargetingRule.category?.category ?? []) {
-        if (!category.exclude && category.categoryId) {
-          neededCategoryIds.add(category.categoryId);
-        }
-      }
-    }
-  }
-
-  const categoriesById = new Map<string, Category>();
-  for (const c of segment1.category ?? []) {
-    if (neededCategoryIds.has(c.id)) {
-      categoriesById.set(c.id, c);
-    }
-  }
-
-  const materialsById = new Map<string, RawMaterial>();
-  for (const material of segment1.material ?? []) {
-    if (neededMaterialIds.has(material.id)) {
-      materialsById.set(material.id, material);
-    }
-  }
-
-  return { targetingRuleMap, categoriesById, materialsById };
-}
-
-async function fetchSegment2Data(
-  env: ComlinkEnvironment,
-  version: string,
-  neededIds: Set<string>,
-): Promise<{ abilityMap: Map<string, RawAbility> }> {
-  const segment2 = await withRetry(() =>
-    callComlink<GameDataSegment>(env, "/data", {
-      version,
-      includePveUnits: false,
-      requestSegment: 2,
-    }),
-  );
-  console.log("Fetched segment 2 data:", {
-    abilityCount: segment2.ability?.length ?? 0,
+  const response = await fetch(url, {
+    method: "GET",
+    headers: {
+      "content-type": "application/json",
+      "x-gg-bot-access": env["SWGOHGG_APIKEY"],
+    },
   });
 
-  const abilityMap = new Map<string, RawAbility>();
-  for (const ability of segment2.ability ?? []) {
-    if (neededIds.has(ability.id)) {
-      abilityMap.set(ability.id, ability);
-    }
+  if (!response.ok) {
+    throw new Error(`Failed to fetch GGAffixes: ${response.status} ${response.statusText}`);
   }
-  console.log("Filtered abilities:", { abilityMapCount: abilityMap.size });
-  return { abilityMap };
-}
 
-async function fetchSegment4Data(env: ComlinkEnvironment, version: string) {
-  const segment4 = await withRetry(() =>
-    callComlink<GameDataSegment>(env, "/data", {
-      version,
-      includePveUnits: false,
-      requestSegment: 4,
-    }),
-  );
-  console.log("Fetched segment 4 data:", {
-    datacronSetCount: segment4.datacronSet?.length ?? 0,
-    datacronTemplateCount: segment4.datacronTemplate?.length ?? 0,
-    affixTemplateSetsCount: segment4.datacronAffixTemplateSet?.length ?? 0,
-  });
+  let affixes: MMAffixes = {};
+  try {
+    const responseData = (await response.json()) satisfies GGAffix[];
 
-  // Nur das extrahieren, was wir wirklich brauchen:
-  return {
-    datacronSet: segment4.datacronSet ?? [],
-    datacronTemplate: segment4.datacronTemplate ?? [],
-    affixTemplateSets: segment4.datacronAffixTemplateSet ?? [],
-  };
+    for (const affix of responseData) {
+      affixes[affix.base_id] = (affix.affix_templates ?? []).map((template) => ({
+        abilityId: template.ability_id,
+        targetRule: template.target_rule_id,
+        scopeIcon: template.scope_icon,
+        fullText: template.ability_description,
+        shortText: template.short_description,
+        targetCategory: "",
+        targetCharacter: template.scope_target_name,
+      }));
+    }
+  } catch (error) {
+    console.error("Error parsing GGAffixes response:", error);
+    throw new Error("Failed to parse GGAffixes response");
+  }
+
+  return affixes;
 }
 
 async function fetchLocalization(
@@ -179,18 +130,27 @@ async function syncDatacrons(
 
     if (latestMeta.latestGamedataVersion !== existingVersion) {
       // Hier deine bestehende Segment-Abfrage, Lokalisierung & env.MMDC.put("datacrons:data", ...)
-      console.log("4.4", "New version detected, fetching game data segments...");
       // Segmente sequenziell abrufen (schont das 0,5-GB-RAM-Limit auf Railway)
-      const segment4 = await fetchSegment4Data(env, latestMeta.latestGamedataVersion);
-      console.log("5", {
-        segment4: {
-          datacronSetCount: segment4.datacronSet.length,
-          affixTemplateSetsCount: segment4.affixTemplateSets.length,
-        },
-      });
 
-      const affixTemplateSets = segment4.affixTemplateSets ?? [];
-      const rawDatacronSets = segment4.datacronSet ?? [];
+      const comLinkData = await withRetry(() =>
+        callComlink<GameDataSegment>(env, "/data", {
+          version: latestMeta.latestGamedataVersion,
+          includePveUnits: false,
+          items: String(
+            Number(itemIds.datacronSet) +
+              Number(itemIds.datacronTemplate) +
+              Number(itemIds.datacronAffixTemplateSet) +
+              Number(itemIds.ability) +
+              Number(itemIds.battleTargetingRule) +
+              Number(itemIds.category) +
+              Number(itemIds.material),
+          ),
+        }),
+      );
+
+      const ggAffixes = await fetchGGAffixes(env);
+      const affixTemplateSets = comLinkData.datacronAffixTemplateSet ?? [];
+      const rawDatacronSets = comLinkData.datacronSet ?? [];
 
       // Benötigte abilityIds und ruleIds sammeln
       const neededAbilityIds = new Set<string>();
@@ -211,29 +171,43 @@ async function syncDatacrons(
         }
       }
 
-      console.log("6", { neededAbilityIds, neededRuleIds, neededMaterialIds });
-      const segment2 = await fetchSegment2Data(
-        env,
-        latestMeta.latestGamedataVersion,
-        neededAbilityIds,
-      );
-      console.log("7", { segment2: { abilityMapCount: segment2.abilityMap.size } });
-      const segment1 = await fetchSegment1Data(
-        env,
-        latestMeta.latestGamedataVersion,
-        neededRuleIds,
-        neededMaterialIds,
-      );
-      console.log("8", {
-        segment1: {
-          targetingRuleMapCount: segment1.targetingRuleMap.size,
-          categoriesByIdCount: segment1.categoriesById.size,
-          materialsByIdCount: segment1.materialsById.size,
-        },
-      });
+      const abilityById = new Map<string, RawAbility>();
+      for (const ability of comLinkData.ability ?? []) {
+        if (neededAbilityIds.has(ability.id)) {
+          abilityById.set(ability.id, ability);
+        }
+      }
+
+      const targetingRulesById = new Map<string, BattleTargetingRule>();
+      const neededCategoryIds = new Set<string>();
+
+      for (const battleTargetingRule of comLinkData.battleTargetingRule ?? []) {
+        if (neededRuleIds.has(battleTargetingRule.id)) {
+          targetingRulesById.set(battleTargetingRule.id, battleTargetingRule);
+          for (const category of battleTargetingRule.category?.category ?? []) {
+            if (!category.exclude && category.categoryId) {
+              neededCategoryIds.add(category.categoryId);
+            }
+          }
+        }
+      }
+
+      const categoriesById = new Map<string, Category>();
+      for (const c of comLinkData.category ?? []) {
+        if (neededCategoryIds.has(c.id)) {
+          categoriesById.set(c.id, c);
+        }
+      }
+
+      const materialsById = new Map<string, RawMaterial>();
+      for (const material of comLinkData.material ?? []) {
+        if (neededMaterialIds.has(material.id)) {
+          materialsById.set(material.id, material);
+        }
+      }
+
       // Lokalisierung laden & parsen (unzip: true liefert JSON-Map der Dateien)
       const locStrings = await fetchLocalization(env, latestMeta.latestLocalizationBundleVersion);
-      console.log("9", { locStrings: Object.keys(locStrings).length });
 
       // DatacronSets in dein { [id]: ResolvedDatacronSet }-Format umwandeln
       const datacronSetsById: Record<string, ResolvedDatacronSet> = {};
@@ -242,7 +216,7 @@ async function syncDatacrons(
         const setMaterials: Record<string, ResolvedSetMaterial> = {};
 
         for (const setMaterial of rawDatacronSet.setMaterial ?? []) {
-          const material = segment1.materialsById.get(setMaterial.materialId);
+          const material = materialsById.get(setMaterial.materialId);
           const matName = material?.nameKey
             ? cleanLocText(locStrings[material.nameKey])
             : setMaterial.materialId;
@@ -266,31 +240,27 @@ async function syncDatacrons(
           setMaterials,
         };
       }
-      console.log("10", { datacronSetsByIdCount: Object.keys(datacronSetsById).length });
 
       const resolveTargetParam = (
         targetRuleId: string,
       ): { targetText: string; targetCategory: string } => {
         if (!targetRuleId) return { targetText: "", targetCategory: "" };
-        const rule = segment1.targetingRuleMap.get(targetRuleId);
+        const rule = targetingRulesById.get(targetRuleId);
         const includedCats = (rule?.category?.category ?? []).filter((c) => !c.exclude);
         if (includedCats.length === 0) return { targetText: "", targetCategory: "" };
 
         const firstCatId = includedCats[0].categoryId;
-        const catObj = segment1.categoriesById.get(firstCatId);
+        const catObj = categoriesById.get(firstCatId);
         const targetText = catObj?.descKey ? cleanLocText(locStrings[catObj.descKey]) : "";
         return { targetText, targetCategory: firstCatId };
       };
-      console.log("11", { resolveTargetParam: resolveTargetParam("targetRule_1") });
 
       // Affixes aufbauen & {0} ersetzen
       const affixesById: Record<string, ResolvedAffix[]> = {};
 
       for (const templateSet of affixTemplateSets) {
         affixesById[templateSet.id] = (templateSet.affix ?? []).map((affix) => {
-          const ability = affix.abilityId
-            ? (segment2.abilityMap.get(affix.abilityId) ?? null)
-            : null;
+          const ability = affix.abilityId ? (abilityById.get(affix.abilityId) ?? null) : null;
           const { targetText, targetCategory } = resolveTargetParam(affix.targetRule);
 
           let name = ability?.nameKey ? cleanLocText(locStrings[ability.nameKey]) : "";
@@ -310,13 +280,12 @@ async function syncDatacrons(
           };
         });
       }
-      console.log("12", { affixesByIdCount: Object.keys(affixesById).length });
 
       const datacronData: DatacronResponsePayload = {
         version: latestMeta.latestGamedataVersion,
         datacronSet: datacronSetsById,
-        datacronTemplate: segment4.datacronTemplate ?? [],
-        affixes: affixesById,
+        datacronTemplate: comLinkData.datacronTemplate ?? [],
+        affixes: ggAffixes,
       };
       await env.MMDC.put("datacrons:data", JSON.stringify(datacronData));
       await env.MMDC.put(
@@ -343,11 +312,16 @@ async function syncDatacrons(
 
 // --- 6. Cloudflare Pages Function Handler ---
 
-export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) => {
+const onRequestPost: PagesFunction<ComlinkEnvironment> = async (context) => {
   const { request, env } = context;
+
+  // Only handle POST requests
+  if (request.method !== "POST") {
+    return new Response("Method not allowed", { status: 405 });
+  }
+
   const url = new URL(request.url);
   const clientVersion = url.searchParams.get("version");
-  console.log("1");
   // 1. CORS / Origin-Check
   const origin = request.headers.get("Origin");
   if (origin && env.ALLOWED_ORIGIN && origin !== env.ALLOWED_ORIGIN) {
@@ -356,14 +330,12 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
       headers: { "Content-Type": "application/json" },
     });
   }
-  console.log("2");
 
   try {
     // 2. Metadaten aus KV prüfen
     const meta = await env.MMDC.get<KvMeta>("datacrons:meta", { type: "json" });
     let currentVersion = meta?.version;
     const isStale = !meta?.lastCheckedAt || Date.now() - meta.lastCheckedAt > CHECK_INTERVAL_MS;
-    console.log("3", { currentVersion, lastCheckedAt: meta?.lastCheckedAt });
 
     if (!currentVersion) {
       currentVersion = await syncDatacrons(env, meta?.lastCheckedAt ?? 0);
@@ -376,6 +348,7 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
       return new Response(null, {
         status: 304,
         headers: {
+          ...corsHeaders,
           "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*",
         },
       });
@@ -407,3 +380,16 @@ export const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) =
     );
   }
 };
+
+const onRequestOptions: PagesFunction<ComlinkEnvironment> = async (context) => {
+  const { env } = context;
+  return new Response(null, {
+    status: 204,
+    headers: {
+      ...corsHeaders,
+      "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*",
+    },
+  });
+};
+
+export { onRequestPost, onRequestOptions };

@@ -1,5 +1,23 @@
 import { RawAbility } from "./RawAbility";
 
+interface GGAffixTemplate {
+  ability_id: string;
+  target_rule_id: string;
+  stat_type: number;
+  stat_value_min: number;
+  stat_value_max: number;
+  min_tier: number;
+  max_tier: number;
+  scope_icon: string;
+  scope_target_name: string;
+  ability_description: string;
+  short_description: string;
+}
+interface GGAffix {
+  base_id: string;
+  affix_templates: GGAffixTemplate[];
+}
+
 interface RawAffix {
   abilityId: string;
   targetRule: string;
@@ -25,4 +43,16 @@ interface ResolvedAffix extends RawAffix {
   abilityData: RawAbility | null;
 }
 
-export type { RawAffixTemplateSet, ResolvedAffix };
+interface MMAffixAbility {
+  abilityId: string;
+  targetRule: string;
+  scopeIcon: string;
+  fullText: string;
+  shortText: string;
+  targetCategory: string;
+  targetCharacter: string;
+}
+
+type MMAffixes = Record<string, MMAffixAbility[]>;
+
+export type { GGAffix, MMAffixes, RawAffixTemplateSet, ResolvedAffix };
