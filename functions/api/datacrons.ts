@@ -263,10 +263,6 @@ async function syncDatacrons(
             cleanLocText(locStrings[rawDatacronSet.displayName]) || rawDatacronSet.displayName,
           expirationTimeMs: Number(rawDatacronSet.expirationTimeMs),
           icon: rawDatacronSet.icon,
-          tier: rawDatacronSet.tier ?? [],
-          detailPrefab: rawDatacronSet.detailPrefab,
-          setMaterial: rawDatacronSet.setMaterial ?? [],
-          focusedTier: rawDatacronSet.focusedTier ?? [],
           setMaterials,
         };
       }
