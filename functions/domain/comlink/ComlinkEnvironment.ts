@@ -5,6 +5,7 @@ interface ComlinkEnvironment {
   ACCESS_KEY?: string;
   SECRET_KEY?: string;
   ALLOWED_ORIGIN?: string;
+  SWGOHGG_APIKEY: string;
 }
 
 export type { ComlinkEnvironment };

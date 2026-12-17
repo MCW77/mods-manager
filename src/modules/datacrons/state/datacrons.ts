@@ -304,7 +304,7 @@ const datacrons$: ObservableObject<DatacronsObservable> = observable<DatacronsOb
 
     try {
       const response = await fetch(API_URL.toString(), {
-        method: "GET",
+        method: "POST",
         signal: controller.signal,
       });
 
