@@ -206,7 +206,7 @@ importers:
     dependencies:
       '@base-ui/react':
         specifier: ^1.9.0
-        version: 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 1.9.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fortawesome/fontawesome-svg-core':
         specifier: ^7.3.1
         version: 7.3.1
@@ -254,7 +254,7 @@ importers:
         version: 4.18.1
       lucide-react:
         specifier: ^1.93.0
-        version: 1.93.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.93.0(@types/react@19.3.4)(react@19.3.1)
       next-themes:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -266,16 +266,16 @@ importers:
         version: 19.3.1(react@19.3.1)
       react-i18next:
         specifier: ^18.0.3
-        version: 18.0.3(@types/react@19.3.3)(i18next@27.2.13(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2)
+        version: 18.0.3(@types/react@19.3.4)(i18next@27.2.13(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2)
       react-scan:
         specifier: ^0.5.7
         version: 0.5.7(@opentelemetry/core@2.9.0(@opentelemetry/api@1.9.1))(esbuild@0.28.2)(eslint@10.5.0(jiti@2.7.0)(supports-color@10.2.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@4.62.2)(supports-color@10.2.2)(vite-plus@1.11.0(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(terser@5.49.0)(typescript@7.0.2)(yaml@2.9.0))
       recharts:
         specifier: ^3.11.3
-        version: 3.11.3(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
+        version: 3.11.3(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
       sonner:
         specifier: ^2.0.8
-        version: 2.0.8(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 2.0.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       superjson:
         specifier: ^2.2.7
         version: 2.2.7
@@ -311,11 +311,11 @@ importers:
         specifier: ^26.6.12
         version: 26.6.12
       '@types/react':
-        specifier: ^19.3.3
-        version: 19.3.3
+        specifier: ^19.3.4
+        version: 19.3.4
       '@types/react-dom':
         specifier: ^19.3.0
-        version: 19.3.0(@types/react@19.3.3)
+        version: 19.3.0(@types/react@19.3.4)
       '@unocss/preset-typography':
         specifier: 66.14.0
         version: 66.14.0
@@ -2810,8 +2810,8 @@ packages:
     peerDependencies:
       '@types/react': ^19.3.0
 
-  '@types/react@19.3.3':
-    resolution: {integrity: sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==}
+  '@types/react@19.3.4':
+    resolution: {integrity: sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA==}
 
   '@types/resolve@1.20.2':
     resolution: {integrity: sha512-60BCwRFOZCQhDncwQdxxeOEEkbc5dIMccYLwbxsS4TUNeVECQ/pBJ0j09mrHOl/JJvpRPGwO9SvE4nR2Nb/a4Q==}
@@ -6251,19 +6251,19 @@ snapshots:
       '@babel/helper-string-parser': 7.29.14
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@base-ui/react@1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@base-ui/react@1.9.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@babel/runtime': 7.29.7
-      '@base-ui/utils': 0.5.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@base-ui/utils': 0.5.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@floating-ui/react-dom': 2.1.9(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@floating-ui/utils': 0.2.12
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       use-sync-external-store: 1.7.0(react@19.3.1)
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
-  '@base-ui/utils@0.5.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@base-ui/utils@0.5.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@babel/runtime': 7.29.7
       '@floating-ui/utils': 0.2.12
@@ -6272,7 +6272,7 @@ snapshots:
       reselect: 5.3.0
       use-sync-external-store: 1.7.0(react@19.3.1)
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
   '@bcoe/v8-coverage@1.0.2': {}
 
@@ -7123,7 +7123,7 @@ snapshots:
       prompts: 2.4.2
       tinyexec: 1.5.1
 
-  '@reduxjs/toolkit@2.15.0(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1)':
+  '@reduxjs/toolkit@2.15.0(@types/react@19.3.4)(react-redux@9.3.1(@types/react@19.3.4)(react@19.3.1)(redux@5.0.1))(react@19.3.1)':
     dependencies:
       '@standard-schema/spec': 1.1.0
       '@standard-schema/utils': 0.3.0
@@ -7132,9 +7132,9 @@ snapshots:
       redux-thunk: 3.1.0(redux@5.0.1)
       reselect: 5.2.0
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
       react: 19.3.1
-      react-redux: 9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1)
+      react-redux: 9.3.1(@types/react@19.3.4)(react@19.3.1)(redux@5.0.1)
 
   '@rolldown/binding-android-arm-eabi@1.2.16':
     optional: true
@@ -7487,11 +7487,11 @@ snapshots:
     dependencies:
       undici-types: 8.9.0
 
-  '@types/react-dom@19.3.0(@types/react@19.3.3)':
+  '@types/react-dom@19.3.0(@types/react@19.3.4)':
     dependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
-  '@types/react@19.3.3':
+  '@types/react@19.3.4':
     dependencies:
       csstype: 3.2.4
 
@@ -9060,11 +9060,11 @@ snapshots:
     dependencies:
       yallist: 3.1.1
 
-  lucide-react@1.93.0(@types/react@19.3.3)(react@19.3.1):
+  lucide-react@1.93.0(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
   lz-string@1.5.0: {}
 
@@ -9480,24 +9480,24 @@ snapshots:
     optionalDependencies:
       react: 19.3.1
 
-  react-i18next@18.0.3(@types/react@19.3.3)(i18next@27.2.13(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2):
+  react-i18next@18.0.3(@types/react@19.3.4)(i18next@27.2.13(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2):
     dependencies:
       html-parse-stringify: 4.0.1
       i18next: 27.2.13(typescript@7.0.2)
       react: 19.3.1
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
       typescript: 7.0.2
 
   react-is@17.0.2: {}
 
-  react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1):
+  react-redux@9.3.1(@types/react@19.3.4)(react@19.3.1)(redux@5.0.1):
     dependencies:
       '@types/use-sync-external-store': 0.0.6
       react: 19.3.1
       use-sync-external-store: 1.7.0(react@19.3.1)
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
       redux: 5.0.1
 
   react-scan@0.5.7(@opentelemetry/core@2.9.0(@opentelemetry/api@1.9.1))(esbuild@0.28.2)(eslint@10.5.0(jiti@2.7.0)(supports-color@10.2.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@4.62.2)(supports-color@10.2.2)(vite-plus@1.11.0(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(terser@5.49.0)(typescript@7.0.2)(yaml@2.9.0)):
@@ -9531,9 +9531,9 @@ snapshots:
 
   readdirp@5.1.1: {}
 
-  recharts@3.11.3(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1):
+  recharts@3.11.3(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1):
     dependencies:
-      '@reduxjs/toolkit': 2.15.0(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1)
+      '@reduxjs/toolkit': 2.15.0(@types/react@19.3.4)(react-redux@9.3.1(@types/react@19.3.4)(react@19.3.1)(redux@5.0.1))(react@19.3.1)
       decimal.js-light: 2.5.1
       es-toolkit: 1.53.2
       eventemitter3: 5.0.4
@@ -9541,13 +9541,13 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-is: 17.0.2
-      react-redux: 9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1)
+      react-redux: 9.3.1(@types/react@19.3.4)(react@19.3.1)(redux@5.0.1)
       reselect: 5.2.0
       tiny-invariant: 1.3.3
       use-sync-external-store: 1.7.0(react@19.3.1)
       victory-vendor: 38.1.1
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
     transitivePeerDependencies:
       - redux
 
@@ -9813,12 +9813,12 @@ snapshots:
 
   smob@1.6.2: {}
 
-  sonner@2.0.8(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  sonner@2.0.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
   source-map-js@1.3.0: {}
 
