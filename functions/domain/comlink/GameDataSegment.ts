@@ -3,7 +3,6 @@ import { BattleTargetingRule } from "./BattleTargetingRule";
 import { Category } from "./Category";
 import { RawAbility } from "./RawAbility";
 import { RawDatacronSet } from "./RawDatacronSet";
-import { RawMaterial } from "./RawMaterial";
 
 interface GameDataSegment {
   datacronSet?: RawDatacronSet[];
@@ -12,7 +11,6 @@ interface GameDataSegment {
   ability?: RawAbility[];
   battleTargetingRule?: BattleTargetingRule[];
   category?: Category[];
-  material?: RawMaterial[];
 }
 
 export type { GameDataSegment };

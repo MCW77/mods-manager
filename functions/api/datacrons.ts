@@ -6,9 +6,7 @@ import { callComlink, withRetry } from "../domain/comlink/comlinkFetch";
 import type { GameDataSegment } from "../domain/comlink/GameDataSegment";
 import { itemIds } from "../domain/comlink/ItemIds";
 import type { RawAbility } from "../domain/comlink/RawAbility";
-import { RawMaterial } from "../domain/comlink/RawMaterial";
 import { ResolvedDatacronSet } from "../domain/comlink/ResolvedDatacronSet";
-import { ResolvedSetMaterial } from "../domain/comlink/ResolvedSetMaterial";
 
 const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -142,8 +140,7 @@ async function syncDatacrons(
               Number(itemIds.datacronAffixTemplateSet) +
               Number(itemIds.ability) +
               Number(itemIds.battleTargetingRule) +
-              Number(itemIds.category) +
-              Number(itemIds.material),
+              Number(itemIds.category),
           ),
         }),
       );
@@ -160,14 +157,6 @@ async function syncDatacrons(
         for (const affix of affixTemplateSet.affix ?? []) {
           if (affix.abilityId) neededAbilityIds.add(affix.abilityId);
           if (affix.targetRule) neededRuleIds.add(affix.targetRule);
-        }
-      }
-
-      // Benötigte materialIds aus allen DatacronSets sammeln
-      const neededMaterialIds = new Set<string>();
-      for (const rawDatacronSet of rawDatacronSets) {
-        for (const setMaterial of rawDatacronSet.setMaterial ?? []) {
-          if (setMaterial.materialId) neededMaterialIds.add(setMaterial.materialId);
         }
       }
 
@@ -199,13 +188,6 @@ async function syncDatacrons(
         }
       }
 
-      const materialsById = new Map<string, RawMaterial>();
-      for (const material of comLinkData.material ?? []) {
-        if (neededMaterialIds.has(material.id)) {
-          materialsById.set(material.id, material);
-        }
-      }
-
       // Lokalisierung laden & parsen (unzip: true liefert JSON-Map der Dateien)
       const locStrings = await fetchLocalization(env, latestMeta.latestLocalizationBundleVersion);
 
@@ -213,31 +195,12 @@ async function syncDatacrons(
       const datacronSetsById: Record<string, ResolvedDatacronSet> = {};
 
       for (const rawDatacronSet of rawDatacronSets) {
-        const setMaterials: Record<string, ResolvedSetMaterial> = {};
-
-        for (const setMaterial of rawDatacronSet.setMaterial ?? []) {
-          const material = materialsById.get(setMaterial.materialId);
-          const matName = material?.nameKey
-            ? cleanLocText(locStrings[material.nameKey])
-            : setMaterial.materialId;
-          let matIcon = material?.iconKey ?? "";
-          if (matIcon && !matIcon.endsWith(".png")) {
-            matIcon = `${matIcon}.png`;
-          }
-
-          setMaterials[setMaterial.materialId] = {
-            displayName: matName,
-            icon: matIcon,
-          };
-        }
-
         datacronSetsById[String(rawDatacronSet.id)] = {
           id: rawDatacronSet.id,
           displayName:
             cleanLocText(locStrings[rawDatacronSet.displayName]) || rawDatacronSet.displayName,
           expirationTimeMs: Number(rawDatacronSet.expirationTimeMs),
           icon: rawDatacronSet.icon,
-          setMaterials,
         };
       }
 
