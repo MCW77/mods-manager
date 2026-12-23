@@ -12,6 +12,7 @@ import { profilesManagement$ } from "#/modules/profilesManagement/state/profiles
 
 // domain
 import DatacronSets from "../DatacronSets.json";
+import { datacronMaterials, DatacronRotationId } from "../domain/DatacronMaterials";
 
 // components
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "#ui/card";
@@ -33,48 +34,23 @@ interface DatacronSetMaterialsProps {
 
 function DatacronSetMaterials({ id }: DatacronSetMaterialsProps) {
   const name = datacrons$.availableDatacronSets.get().get(id)?.name || "";
+  const datacronSetIcon = (DatacronSets as Record<string, { icon: string }>)[`${id}`]?.icon;
+  const datacronSetRotationId: DatacronRotationId =
+    datacronSetIcon.length > 0
+      ? (datacronSetIcon[datacronSetIcon.length - 1] as DatacronRotationId)
+      : "a";
   const reroll1Key = `datacron_set_${id}_reroll_1`;
   const reroll2Key = `datacron_set_${id}_reroll_2`;
   const reroll3Key = `datacron_set_${id}_reroll_3`;
   const upgrade1Key = `datacron_set_${id}_upgrade_1`;
   const upgrade2Key = `datacron_set_${id}_upgrade_2`;
   const upgrade3Key = `datacron_set_${id}_upgrade_3`;
-  const upgrade1 = (
-    DatacronSets as Record<
-      string,
-      { setMaterials: Record<string, { displayName: string; icon: string }> }
-    >
-  )[`${id}`]?.setMaterials[upgrade1Key];
-  const upgrade2 = (
-    DatacronSets as Record<
-      string,
-      { setMaterials: Record<string, { displayName: string; icon: string }> }
-    >
-  )[`${id}`]?.setMaterials[upgrade2Key];
-  const upgrade3 = (
-    DatacronSets as Record<
-      string,
-      { setMaterials: Record<string, { displayName: string; icon: string }> }
-    >
-  )[`${id}`]?.setMaterials[upgrade3Key];
-  const reroll1 = (
-    DatacronSets as Record<
-      string,
-      { setMaterials: Record<string, { displayName: string; icon: string }> }
-    >
-  )[`${id}`]?.setMaterials[reroll1Key];
-  const reroll2 = (
-    DatacronSets as Record<
-      string,
-      { setMaterials: Record<string, { displayName: string; icon: string }> }
-    >
-  )[`${id}`]?.setMaterials[reroll2Key];
-  const reroll3 = (
-    DatacronSets as Record<
-      string,
-      { setMaterials: Record<string, { displayName: string; icon: string }> }
-    >
-  )[`${id}`]?.setMaterials[reroll3Key];
+  const upgrade1 = datacronMaterials[datacronSetRotationId]?.upgrade1;
+  const upgrade2 = datacronMaterials[datacronSetRotationId]?.upgrade2;
+  const upgrade3 = datacronMaterials[datacronSetRotationId]?.upgrade3;
+  const reroll1 = datacronMaterials[datacronSetRotationId]?.reroll1;
+  const reroll2 = datacronMaterials[datacronSetRotationId]?.reroll2;
+  const reroll3 = datacronMaterials[datacronSetRotationId]?.reroll3;
   const upgrade1Quantity = useValue(
     () => materials$.materialByIdForActiveAllycode.get().get(upgrade1Key)?.quantity || 0,
   );
