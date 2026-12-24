@@ -195,6 +195,7 @@ async function syncDatacrons(
       const datacronSetsById: Record<string, ResolvedDatacronSet> = {};
 
       for (const rawDatacronSet of rawDatacronSets) {
+        if (Number(rawDatacronSet.expirationTimeMs) < now) continue; // Abgelaufene Sets überspringen
         datacronSetsById[String(rawDatacronSet.id)] = {
           id: rawDatacronSet.id,
           displayName:
