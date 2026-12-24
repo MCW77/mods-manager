@@ -3,7 +3,7 @@ import type { RawSetMaterialRef } from "./RawSetMaterialRef";
 interface RawDatacronSet {
   id: number;
   displayName: string;
-  expirationTimeMs: string | number;
+  expirationTimeMs: string;
   icon: string;
   tier: unknown[];
   detailPrefab: string;
