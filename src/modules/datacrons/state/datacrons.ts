@@ -345,8 +345,12 @@ profilesManagement$.lastProfileDeleted.onChange(({ value }) => {
   datacrons$.deleteProfile(value);
 });
 
-const _datacrons = await datacrons$.fetchGamedata();
-console.log("Fetched datacrons:", _datacrons);
+try {
+  const _datacrons = await datacrons$.fetchGamedata();
+  console.log("Fetched datacrons:", _datacrons);
+} catch (error) {
+  console.error("Error fetching datacrons:", error);
+}
 
 const syncStatus$ = syncObservable(
   datacrons$.persistedData,
