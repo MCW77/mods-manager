@@ -1,6 +1,6 @@
 {
   "name": "mods-manager",
-  "version": "31.4.9",
+  "version": "31.4.10",
   "type": "module",
   "scripts": {
     "check": "tsc --noemit && vp lint && vp test",
