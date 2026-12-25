@@ -79,7 +79,7 @@
     "vite-plus": "catalog:",
     "vitest": "catalog:",
     "workbox-window": "^7.4.1",
-    "wrangler": "^4.176.0"
+    "wrangler": "^4.177.0"
   },
   "config": {},
   "browserslist": [
