@@ -1,2 +1,7 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Standardmäßig alle Textdateien auf LF normalisieren
+* text=auto eol=lf
+
+# Windows-spezifische Skripte bei Bedarf explizit auf CRLF halten
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
