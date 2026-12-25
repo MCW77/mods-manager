@@ -305,6 +305,10 @@ const datacrons$: ObservableObject<DatacronsObservable> = observable<DatacronsOb
     try {
       const response = await fetch(API_URL.toString(), {
         method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
         signal: controller.signal,
       });
 
@@ -327,6 +331,9 @@ const datacrons$: ObservableObject<DatacronsObservable> = observable<DatacronsOb
         updated: true,
         data: freshData, // Enthält: { version, datacronSet, datacronTemplate, affixes }
       };
+    } catch (error) {
+      console.error("Error fetching datacrons:", error);
+      throw error;
     } finally {
       clearTimeout(timeoutId);
     }
