@@ -74,7 +74,11 @@ async function fetchComlinkProfile(allycode: string): Promise<FetchedComlinkProf
 
   try {
     const response = await fetch(API_URL.toString(), {
-      method: "GET",
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
       signal: controller.signal,
     });
 
