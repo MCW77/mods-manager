@@ -9,7 +9,12 @@ interface PlayerResponse {
   datacron?: unknown;
 }
 
-const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) => {
+const corsHeaders = {
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+};
+
+const onRequestPost: PagesFunction<ComlinkEnvironment> = async (context) => {
   const { request, env, params } = context;
 
   // 1. CORS / Origin-Check (Blockiert fremde Webseiten)
@@ -84,4 +89,15 @@ const onRequestGet: PagesFunction<ComlinkEnvironment> = async (context) => {
   }
 };
 
-export { onRequestGet };
+const onRequestOptions: PagesFunction<ComlinkEnvironment> = async (context) => {
+  const { env } = context;
+  return new Response(null, {
+    status: 204,
+    headers: {
+      ...corsHeaders,
+      "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*",
+    },
+  });
+};
+
+export { onRequestPost, onRequestOptions };
