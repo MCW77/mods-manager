@@ -1,12 +1,13 @@
-import type { GGAffix, MMAffixes, ResolvedAffix } from "../domain/comlink/Affix";
-import type { BattleTargetingRule } from "../domain/comlink/BattleTargetingRule";
-import type { Category } from "../domain/comlink/Category";
+import type { GameBattleTargetingRule } from "../domain/comlink/GameData/GameBattleTargetingRule";
+import type { GameCategory } from "../domain/comlink/GameData/GameCategory";
 import type { ComlinkEnvironment } from "../domain/comlink/ComlinkEnvironment";
 import { callComlink, withRetry } from "../domain/comlink/comlinkFetch";
-import type { GameDataSegment } from "../domain/comlink/GameDataSegment";
+import type { GGAffix } from "../domain/swgohgg/GGAffix";
+import type { DatacronsGameData } from "../domain/comlink/GameData/DatacronsGameData";
 import { itemIds } from "../domain/comlink/ItemIds";
-import type { RawAbility } from "../domain/comlink/RawAbility";
-import { ResolvedDatacronSet } from "../domain/comlink/ResolvedDatacronSet";
+import type { GameAbility } from "../domain/comlink/GameData/GameAbility";
+import { MMDatacronSet } from "../domain/Response/ResponseDatacronSet";
+import { fromGGAffixes, ResponseAffixes } from "../domain/Response/ResponseAffixes";
 
 const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -20,9 +21,9 @@ interface KvMeta {
 
 export interface DatacronResponsePayload {
   version: string;
-  datacronSet: Record<string, ResolvedDatacronSet>;
+  datacronSet: Record<string, MMDatacronSet>;
   datacronTemplate: unknown[];
-  affixes: MMAffixes;
+  affixes: ResponseAffixes;
 }
 
 // --- 5. Hilfsfunktionen ---
@@ -52,7 +53,7 @@ function parseLocalization(rawLoc: unknown): Record<string, string> {
   return map;
 }
 
-async function fetchGGAffixes(env: ComlinkEnvironment) {
+async function fetchAffixes(env: ComlinkEnvironment) {
   const url = `https://swgoh.gg/api/datacron-affix-template-sets/`;
 
   const response = await fetch(url, {
@@ -67,21 +68,11 @@ async function fetchGGAffixes(env: ComlinkEnvironment) {
     throw new Error(`Failed to fetch GGAffixes: ${response.status} ${response.statusText}`);
   }
 
-  let affixes: MMAffixes = {};
+  let affixes: ResponseAffixes = {};
   try {
     const responseData = (await response.json()) satisfies GGAffix[];
 
-    for (const affix of responseData) {
-      affixes[affix.base_id] = (affix.affix_templates ?? []).map((template) => ({
-        abilityId: template.ability_id,
-        targetRule: template.target_rule_id,
-        scopeIcon: template.scope_icon,
-        fullText: template.ability_description,
-        shortText: template.short_description,
-        targetCategory: "",
-        targetCharacter: template.scope_target_name,
-      }));
-    }
+    affixes = fromGGAffixes(responseData);
   } catch (error) {
     console.error("Error parsing GGAffixes response:", error);
     throw new Error("Failed to parse GGAffixes response");
@@ -131,7 +122,7 @@ async function syncDatacrons(
       // Segmente sequenziell abrufen (schont das 0,5-GB-RAM-Limit auf Railway)
 
       const comLinkData = await withRetry(() =>
-        callComlink<GameDataSegment>(env, "/data", {
+        callComlink<DatacronsGameData>(env, "/data", {
           version: latestMeta.latestGamedataVersion,
           includePveUnits: false,
           items: String(
@@ -145,29 +136,29 @@ async function syncDatacrons(
         }),
       );
 
-      const ggAffixes = await fetchGGAffixes(env);
-      const affixTemplateSets = comLinkData.datacronAffixTemplateSet ?? [];
-      const rawDatacronSets = comLinkData.datacronSet ?? [];
+      const affixesFromSwgohGG = await fetchAffixes(env);
+      const gameAffixTemplateSets = comLinkData.datacronAffixTemplateSet ?? [];
+      const gameDatacronSets = comLinkData.datacronSet ?? [];
 
       // Benötigte abilityIds und ruleIds sammeln
       const neededAbilityIds = new Set<string>();
       const neededRuleIds = new Set<string>();
 
-      for (const affixTemplateSet of affixTemplateSets) {
+      for (const affixTemplateSet of gameAffixTemplateSets) {
         for (const affix of affixTemplateSet.affix ?? []) {
           if (affix.abilityId) neededAbilityIds.add(affix.abilityId);
           if (affix.targetRule) neededRuleIds.add(affix.targetRule);
         }
       }
 
-      const abilityById = new Map<string, RawAbility>();
+      const abilityById = new Map<string, GameAbility>();
       for (const ability of comLinkData.ability ?? []) {
         if (neededAbilityIds.has(ability.id)) {
           abilityById.set(ability.id, ability);
         }
       }
 
-      const targetingRulesById = new Map<string, BattleTargetingRule>();
+      const targetingRulesById = new Map<string, GameBattleTargetingRule>();
       const neededCategoryIds = new Set<string>();
 
       for (const battleTargetingRule of comLinkData.battleTargetingRule ?? []) {
@@ -181,7 +172,7 @@ async function syncDatacrons(
         }
       }
 
-      const categoriesById = new Map<string, Category>();
+      const categoriesById = new Map<string, GameCategory>();
       for (const c of comLinkData.category ?? []) {
         if (neededCategoryIds.has(c.id)) {
           categoriesById.set(c.id, c);
@@ -192,64 +183,24 @@ async function syncDatacrons(
       const locStrings = await fetchLocalization(env, latestMeta.latestLocalizationBundleVersion);
 
       // DatacronSets in dein { [id]: ResolvedDatacronSet }-Format umwandeln
-      const datacronSetsById: Record<string, ResolvedDatacronSet> = {};
+      const datacronSetsById: Record<string, MMDatacronSet> = {};
 
-      for (const rawDatacronSet of rawDatacronSets) {
-        if (Number(rawDatacronSet.expirationTimeMs) < now) continue; // Abgelaufene Sets überspringen
-        datacronSetsById[String(rawDatacronSet.id)] = {
-          id: rawDatacronSet.id,
+      for (const gameDatacronSet of gameDatacronSets) {
+        if (Number(gameDatacronSet.expirationTimeMs) < now) continue; // Abgelaufene Sets überspringen
+        datacronSetsById[String(gameDatacronSet.id)] = {
+          id: gameDatacronSet.id,
           displayName:
-            cleanLocText(locStrings[rawDatacronSet.displayName]) || rawDatacronSet.displayName,
-          expirationTimeMs: Number(rawDatacronSet.expirationTimeMs),
-          icon: rawDatacronSet.icon,
+            cleanLocText(locStrings[gameDatacronSet.displayName]) || gameDatacronSet.displayName,
+          expirationTimeMs: Number(gameDatacronSet.expirationTimeMs),
+          icon: gameDatacronSet.icon,
         };
-      }
-
-      const resolveTargetParam = (
-        targetRuleId: string,
-      ): { targetText: string; targetCategory: string } => {
-        if (!targetRuleId) return { targetText: "", targetCategory: "" };
-        const rule = targetingRulesById.get(targetRuleId);
-        const includedCats = (rule?.category?.category ?? []).filter((c) => !c.exclude);
-        if (includedCats.length === 0) return { targetText: "", targetCategory: "" };
-
-        const firstCatId = includedCats[0].categoryId;
-        const catObj = categoriesById.get(firstCatId);
-        const targetText = catObj?.descKey ? cleanLocText(locStrings[catObj.descKey]) : "";
-        return { targetText, targetCategory: firstCatId };
-      };
-
-      // Affixes aufbauen & {0} ersetzen
-      const affixesById: Record<string, ResolvedAffix[]> = {};
-
-      for (const templateSet of affixTemplateSets) {
-        affixesById[templateSet.id] = (templateSet.affix ?? []).map((affix) => {
-          const ability = affix.abilityId ? (abilityById.get(affix.abilityId) ?? null) : null;
-          const { targetText, targetCategory } = resolveTargetParam(affix.targetRule);
-
-          let name = ability?.nameKey ? cleanLocText(locStrings[ability.nameKey]) : "";
-          let description = ability?.descKey ? cleanLocText(locStrings[ability.descKey]) : "";
-
-          if (targetText) {
-            name = name.replace(/\{0\}/g, targetText);
-            description = description.replace(/\{0\}/g, targetText);
-          }
-
-          return {
-            ...affix,
-            name,
-            description,
-            targetCategory,
-            abilityData: ability,
-          };
-        });
       }
 
       const datacronData: DatacronResponsePayload = {
         version: latestMeta.latestGamedataVersion,
         datacronSet: datacronSetsById,
         datacronTemplate: comLinkData.datacronTemplate ?? [],
-        affixes: ggAffixes,
+        affixes: affixesFromSwgohGG,
       };
       await env.MMDC.put("datacrons:data", JSON.stringify(datacronData));
       await env.MMDC.put(

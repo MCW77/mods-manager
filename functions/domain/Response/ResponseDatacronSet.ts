@@ -1,8 +1,8 @@
-interface ResolvedDatacronSet {
+interface MMDatacronSet {
   id: number;
   displayName: string;
   expirationTimeMs: number;
   icon: string;
 }
 
-export type { ResolvedDatacronSet };
+export type { MMDatacronSet };
