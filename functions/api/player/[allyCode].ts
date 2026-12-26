@@ -1,90 +1,13 @@
 import { ComlinkEnvironment } from "../../domain/comlink/ComlinkEnvironment";
 import { callComlink, callStats, withRetry } from "../../domain/comlink/comlinkFetch";
 import { itemIds } from "../../domain/comlink/ItemIds";
-
-interface RosterSkill {
-  id: string;
-  tier: number;
-}
-
-interface RosterUnit {
-  id: string;
-  definitionId: string;
-  skill?: RosterSkill[];
-}
-
-interface PlayerResponse {
-  name: string;
-  allyCode: string;
-  guildName?: string;
-  rosterUnit: RosterUnit[];
-  datacron?: unknown;
-}
-
-interface CalculatedRoster extends RosterUnit {
-  currentLevel: number;
-  currentRarity: number;
-  currentTier: number;
-  currentXp: number;
-  equipment: string[];
-  equippedStatMod: unknown[];
-  equippedStatModId: string[];
-  gp: number;
-  promotionRecipeReference: string;
-  purchasedAbilityId: string[];
-  relic: { currentTier: number } | null;
-  stats: { final: Record<string, number> };
-  unitStat: unknown;
-}
-
-interface GameUnit {
-  id: string;
-  combatType: number;
-  skillReference?: { skillId: string }[];
-}
-
-interface GameSkill {
-  id: string;
-  nameKey?: string;
-  isZeta?: boolean;
-  omicronMode?: number | string;
-  tier?: { isZetaTier?: boolean; isOmicronTier?: boolean }[];
-}
-
-interface PlayerGameData {
-  unit?: GameUnit[];
-  skill?: GameSkill[];
-}
-
-interface ResolvedSkill {
-  id: string;
-  isZeta: boolean;
-  tier: number;
-  tiers: number;
-  omicronArea: string | null;
-}
-
-interface ResolvedUnit {
-  baseId: string;
-  cqOmiCount: number;
-  gacOmiCount: number;
-  omiCount: number;
-  omis: string[] | null;
-  skills: ResolvedSkill[];
-  tbOmiCount: number;
-  twOmiCount: number;
-  zetaCount: number;
-  zetas: string[] | null;
-}
-
-interface ResolvedUnitSummary {
-  zetaCount: number;
-  omiCount: number;
-  twOmiCount: number;
-  gacOmiCount: number;
-  tbOmiCount: number;
-  cqOmiCount: number;
-}
+import type { ResolvedPlayerUnit } from "../../domain/comlink/PlayerData/ResolvedPlayerUnit";
+import type { ResponseUnitSummary } from "../../domain/Response/ResponseUnitSummary";
+import type { GameSkill } from "../../domain/comlink/GameData/GameSkill";
+import type { SkillsAndUnitsGameData } from "../../domain/comlink/GameData/SkillsAndUnitsGameData";
+import type { GameUnit } from "../../domain/comlink/GameData/GameUnit";
+import type { PlayerData } from "../../domain/comlink/PlayerData/PlayerData";
+import type { CalculatedPlayerUnit, PlayerUnit } from "../../domain/comlink/PlayerData/PlayerUnit";
 
 const omicronAreaByMode: Record<string, string> = {
   "1": "All",
@@ -153,7 +76,7 @@ function parseLocalization(rawLoc: unknown): Record<string, string> {
   return map;
 }
 
-async function getPlayerGameData(env: ComlinkEnvironment): Promise<{
+async function getGameData(env: ComlinkEnvironment): Promise<{
   units: Map<string, GameUnit>;
   skills: Map<string, GameSkill>;
   localization: Record<string, string>;
@@ -165,7 +88,7 @@ async function getPlayerGameData(env: ComlinkEnvironment): Promise<{
     }>(env, "/metadata"),
   );
   const gameData = await withRetry(() =>
-    callComlink<PlayerGameData>(env, "/data", {
+    callComlink<SkillsAndUnitsGameData>(env, "/data", {
       version: metadata.latestGamedataVersion,
       items: String(Number(itemIds.units) + Number(itemIds.skill)),
     }),
@@ -187,11 +110,11 @@ async function getPlayerGameData(env: ComlinkEnvironment): Promise<{
 }
 
 function resolveUnitSkills(
-  unit: RosterUnit,
+  unit: PlayerUnit,
   unitDefinition: GameUnit | undefined,
   skillsById: Map<string, GameSkill>,
   localization: Record<string, string>,
-): ResolvedUnit {
+): ResolvedPlayerUnit {
   const rosterTiers = new Map((unit.skill ?? []).map((skill) => [skill.id, skill.tier]));
   const abilities = (unitDefinition?.skillReference ?? []).flatMap(({ skillId }) => {
     const skill = skillsById.get(skillId);
@@ -276,26 +199,24 @@ const onRequestPost: PagesFunction<ComlinkEnvironment> = async (context) => {
   }
 
   try {
-    const playerData = await withRetry(() =>
-      callComlink<PlayerResponse>(env, "/player", { allyCode }),
-    );
+    const playerData = await withRetry(() => callComlink<PlayerData>(env, "/player", { allyCode }));
 
-    const playerGameData = await getPlayerGameData(env);
+    const gameData = await getGameData(env);
     const characterRoster = playerData.rosterUnit.filter((unit) => {
       const baseId = unit.definitionId.split(":")[0];
-      return playerGameData.units.get(baseId)?.combatType !== 2;
+      return gameData.units.get(baseId)?.combatType !== 2;
     });
 
     const units = characterRoster.map((unit) => {
       const baseId = unit.definitionId.split(":")[0];
       return resolveUnitSkills(
         unit,
-        playerGameData.units.get(baseId),
-        playerGameData.skills,
-        playerGameData.localization,
+        gameData.units.get(baseId),
+        gameData.skills,
+        gameData.localization,
       );
     });
-    const unitSummary = units.reduce<ResolvedUnitSummary>(
+    const unitSummary = units.reduce<ResponseUnitSummary>(
       (summary, unit) => ({
         zetaCount: summary.zetaCount + unit.zetaCount,
         omiCount: summary.omiCount + unit.omiCount,
@@ -309,12 +230,22 @@ const onRequestPost: PagesFunction<ComlinkEnvironment> = async (context) => {
 
     const unitDataByBaseId = new Map(units.map((unit) => [unit.baseId, unit]));
     const calculatedRoster = await withRetry(() =>
-      callStats<CalculatedRoster[]>(env, characterRoster),
+      callStats<CalculatedPlayerUnit[]>(env, characterRoster),
     );
     const roster = calculatedRoster.map((unit) => {
       const baseId = unit.definitionId.split(":")[0];
       const unitData = unitDataByBaseId.get(baseId);
-      return unitData ? { ...unit, ...unitData } : unit;
+      return {
+        ...unit,
+        zetaCount: unitData?.zetaCount ?? 0,
+        omiCount: unitData?.omiCount ?? 0,
+        twOmiCount: unitData?.twOmiCount ?? 0,
+        gacOmiCount: unitData?.gacOmiCount ?? 0,
+        tbOmiCount: unitData?.tbOmiCount ?? 0,
+        cqOmiCount: unitData?.cqOmiCount ?? 0,
+        zetas: unitData?.zetas ?? null,
+        omis: unitData?.omis ?? null,
+      };
     });
 
     // 6. Antwort für 10 Minuten (600 Sekunden) im Cloudflare-Cache speichern

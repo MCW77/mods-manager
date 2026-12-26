@@ -3,11 +3,11 @@ interface RuleCategoryEntry {
   exclude?: boolean;
 }
 
-interface BattleTargetingRule {
+interface GameBattleTargetingRule {
   id: string;
   category?: {
     category?: RuleCategoryEntry[];
   };
 }
 
-export type { BattleTargetingRule };
+export type { GameBattleTargetingRule };
