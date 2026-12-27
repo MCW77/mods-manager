@@ -88,10 +88,16 @@ async function getGameData(env: ComlinkEnvironment): Promise<{
     }>(env, "/metadata"),
   );
   const gameData = await withRetry(() =>
-    callComlink<SkillsAndUnitsGameData>(env, "/data", {
-      version: metadata.latestGamedataVersion,
-      items: String(Number(itemIds.units) + Number(itemIds.skill)),
-    }),
+    callComlink<SkillsAndUnitsGameData>(
+      env,
+      "/data",
+      {
+        version: metadata.latestGamedataVersion,
+        includePveUnits: false,
+        items: String(Number(itemIds.units) + Number(itemIds.skill)),
+      },
+      { enums: false },
+    ),
   );
   const localizationBundle = await withRetry(() =>
     callComlink<Record<string, unknown>>(
