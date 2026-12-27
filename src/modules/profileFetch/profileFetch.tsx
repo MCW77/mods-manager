@@ -32,8 +32,7 @@ import { cloneMod, type Mod } from "#/domain/Mod";
 import { characterSettings } from "../../constants/characterSettings";
 import { OptimizationPlan } from "../../domain/OptimizationPlan";
 
-const PLAYER_ENDPOINT = "https://mods-manager.pages.dev/api/player/";
-
+const PLAYER_ENDPOINT = new URL("/api/player/", window.location.origin);
 function isValidCompilation(
   compilation$: Observable<Compilation> | Observable<Compilation | undefined>,
 ): compilation$ is Observable<Compilation> {
