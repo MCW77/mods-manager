@@ -76,43 +76,88 @@ function parseLocalization(rawLoc: unknown): Record<string, string> {
   return map;
 }
 
-async function getGameData(env: ComlinkEnvironment): Promise<{
+interface CachedGameData {
+  units: GameUnit[];
+  skills: GameSkill[];
+  localization: Record<string, string>;
+}
+
+function toGameData(data: CachedGameData) {
+  return {
+    units: new Map(data.units.map((unit) => [unit.id, unit])),
+    skills: new Map(data.skills.map((skill) => [skill.id, skill])),
+    localization: data.localization,
+  };
+}
+
+async function getGameData(
+  env: ComlinkEnvironment,
+  playersRosterUnits: PlayerUnit[],
+): Promise<{
   units: Map<string, GameUnit>;
   skills: Map<string, GameSkill>;
   localization: Record<string, string>;
 }> {
-  const metadata = await withRetry(() =>
-    callComlink<{
-      latestGamedataVersion: string;
-      latestLocalizationBundleVersion: string;
-    }>(env, "/metadata"),
-  );
-  const gameData = await withRetry(() =>
-    callComlink<SkillsAndUnitsGameData>(
-      env,
-      "/data",
-      {
-        version: metadata.latestGamedataVersion,
-        includePveUnits: false,
-        items: String(Number(itemIds.units) + Number(itemIds.skill)),
-      },
-      { enums: false },
-    ),
-  );
-  const localizationBundle = await withRetry(() =>
-    callComlink<Record<string, unknown>>(
-      env,
-      "/localization",
-      { id: `${metadata.latestLocalizationBundleVersion}:ENG_US` },
-      { unzip: true },
-    ),
-  );
+  try {
+    const metadata = await withRetry(() =>
+      callComlink<{
+        latestGamedataVersion: string;
+        latestLocalizationBundleVersion: string;
+      }>(env, "/metadata"),
+    );
+    const cachedVersion = await env.MMU.get("version");
 
-  return {
-    units: new Map((gameData.units ?? []).map((unit) => [unit.id, unit])),
-    skills: new Map((gameData.skill ?? []).map((skill) => [skill.id, skill])),
-    localization: parseLocalization(localizationBundle["Loc_ENG_US.txt"]),
-  };
+    if (cachedVersion === metadata.latestGamedataVersion) {
+      const cachedGameData = await env.MMU.get<CachedGameData>("units", { type: "json" });
+      if (cachedGameData) return toGameData(cachedGameData);
+    }
+
+    const gameData = await withRetry(() =>
+      callComlink<SkillsAndUnitsGameData>(
+        env,
+        "/data",
+        {
+          version: metadata.latestGamedataVersion,
+          includePveUnits: false,
+          items: String(Number(itemIds.units) + Number(itemIds.skill)),
+        },
+        { enums: false },
+      ),
+    );
+    gameData.units =
+      gameData.units?.filter((unit) => {
+        const playerUnit = playersRosterUnits.find(
+          (rosterUnit) => rosterUnit.definitionId === unit.id,
+        );
+        if (!playerUnit) return false;
+        return unit.combatType !== 2;
+      }) ?? [];
+    const localizationBundle = await withRetry(() =>
+      callComlink<Record<string, unknown>>(
+        env,
+        "/localization",
+        { id: `${metadata.latestLocalizationBundleVersion}:ENG_US` },
+        { unzip: true },
+      ),
+    );
+    const refreshedGameData: CachedGameData = {
+      units: gameData.units ?? [],
+      skills: gameData.skill ?? [],
+      localization: parseLocalization(localizationBundle["Loc_ENG_US.txt"]),
+    };
+
+    await env.MMU.put("units", JSON.stringify(refreshedGameData));
+    await env.MMU.put("version", metadata.latestGamedataVersion);
+
+    return toGameData(refreshedGameData);
+  } catch (error) {
+    let errorMessage = "An unknown error occurred while fetching game data:";
+    if (error instanceof Error) {
+      errorMessage = error.message;
+    }
+    console.error(errorMessage, error);
+    throw new Error("Failed to fetch game data: " + errorMessage, { cause: error });
+  }
 }
 
 function resolveUnitSkills(
@@ -206,17 +251,18 @@ const onRequestPost: PagesFunction<ComlinkEnvironment> = async (context) => {
 
   try {
     const playerData = await withRetry(() => callComlink<PlayerData>(env, "/player", { allyCode }));
-
-    const gameData = await getGameData(env);
-    const characterRoster = playerData.rosterUnit.filter((unit) => {
-      return gameData.units.get(unit.definitionId)?.combatType !== 2;
+    const gameData = await getGameData(env, playerData.rosterUnit);
+    playerData.rosterUnit = playerData.rosterUnit.filter((unit) => {
+      const gameUnit = gameData.units.get(unit.definitionId);
+      if (gameUnit === undefined) return false;
+      return gameUnit.combatType !== 2;
     });
 
-    const units = characterRoster.map((unit) => {
+    const units = playerData.rosterUnit.map((unit) => {
       const baseId = unit.definitionId.split(":")[0];
       return resolveUnitSkills(
         unit,
-        gameData.units.get(baseId),
+        gameData.units.get(unit.definitionId),
         gameData.skills,
         gameData.localization,
       );
@@ -234,10 +280,12 @@ const onRequestPost: PagesFunction<ComlinkEnvironment> = async (context) => {
     );
 
     const unitDataByBaseId = new Map(units.map((unit) => [unit.baseId, unit]));
+    /*
     const calculatedRoster = await withRetry(() =>
-      callStats<CalculatedPlayerUnit[]>(env, characterRoster),
+      callStats<CalculatedPlayerUnit[]>(env, playerData.rosterUnit),
     );
-    const roster = calculatedRoster.map((unit) => {
+*/
+    const roster = playerData.rosterUnit.map((unit) => {
       const baseId = unit.definitionId.split(":")[0];
       const unitData = unitDataByBaseId.get(baseId);
       return {
