@@ -209,8 +209,7 @@ const onRequestPost: PagesFunction<ComlinkEnvironment> = async (context) => {
 
     const gameData = await getGameData(env);
     const characterRoster = playerData.rosterUnit.filter((unit) => {
-      const baseId = unit.definitionId.split(":")[0];
-      return gameData.units.get(baseId)?.combatType !== 2;
+      return gameData.units.get(unit.definitionId)?.combatType !== 2;
     });
 
     const units = characterRoster.map((unit) => {
