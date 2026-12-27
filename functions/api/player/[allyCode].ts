@@ -103,7 +103,7 @@ async function getGameData(env: ComlinkEnvironment): Promise<{
   );
 
   return {
-    units: new Map((gameData.unit ?? []).map((unit) => [unit.id, unit])),
+    units: new Map((gameData.units ?? []).map((unit) => [unit.id, unit])),
     skills: new Map((gameData.skill ?? []).map((skill) => [skill.id, skill])),
     localization: parseLocalization(localizationBundle["Loc_ENG_US.txt"]),
   };

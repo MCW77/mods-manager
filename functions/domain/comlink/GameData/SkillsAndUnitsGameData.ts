@@ -3,7 +3,7 @@ import type { GameUnit } from "./GameUnit";
 
 interface SkillsAndUnitsGameData {
   skill?: GameSkill[];
-  unit?: GameUnit[];
+  units?: GameUnit[];
 }
 
 export type { SkillsAndUnitsGameData };
