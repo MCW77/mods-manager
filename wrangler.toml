@@ -10,3 +10,7 @@ id = "c394804682da48648ee29bf3e142bb76"
 [[kv_namespaces]]
 binding = "MMUT"
 id = "5ee4292b02ca488cbcfe4144f744402e"
+
+[[kv_namespaces]]
+binding = "MMU"
+id = "922fdfcf9b6c443ba53c465e3e9db464"
