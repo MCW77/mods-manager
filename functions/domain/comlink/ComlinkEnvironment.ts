@@ -1,5 +1,6 @@
 interface ComlinkEnvironment {
   MMDC: KVNamespace;
+  MMLOCALIZATION: KVNamespace;
   MMU: KVNamespace;
   COMLINK_URL: string;
   STATS_URL: string;

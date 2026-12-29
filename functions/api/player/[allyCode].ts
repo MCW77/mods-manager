@@ -8,6 +8,8 @@ import type { SkillsAndUnitsGameData } from "../../domain/comlink/GameData/Skill
 import type { GameUnit } from "../../domain/comlink/GameData/GameUnit";
 import type { PlayerData } from "../../domain/comlink/PlayerData/PlayerData";
 import type { CalculatedPlayerUnit, PlayerUnit } from "../../domain/comlink/PlayerData/PlayerUnit";
+import { getLocalization } from "../../domain/comlink/GameData/LocalizationGameData";
+import { getMetaData } from "../../domain/comlink/MetaData";
 
 const omicronAreaByMode: Record<string, string> = {
   "1": "All",
@@ -59,55 +61,30 @@ function getOmicronArea(omicronMode?: number | string): string | null {
   return omicronAreaByMode[mode] ?? mode;
 }
 
-function parseLocalization(rawLoc: unknown): Record<string, string> {
-  if (typeof rawLoc === "object" && rawLoc !== null) {
-    return rawLoc as Record<string, string>;
-  }
-  if (typeof rawLoc !== "string") return {};
-
-  const map: Record<string, string> = {};
-  for (const line of rawLoc.split("\n")) {
-    if (!line || line.startsWith("#")) continue;
-    const separatorIndex = line.indexOf("|");
-    if (separatorIndex > 0) {
-      map[line.slice(0, separatorIndex).trim()] = line.slice(separatorIndex + 1).trim();
-    }
-  }
-  return map;
-}
-
 interface CachedGameData {
   units: GameUnit[];
   skills: GameSkill[];
-  localization: Record<string, string>;
 }
 
 function toGameData(data: CachedGameData) {
   return {
     units: new Map(data.units.map((unit) => [unit.id, unit])),
     skills: new Map(data.skills.map((skill) => [skill.id, skill])),
-    localization: data.localization,
   };
 }
 
 async function getGameData(
+  latestGamedataVersion: string,
   env: ComlinkEnvironment,
   playersRosterUnits: PlayerUnit[],
 ): Promise<{
   units: Map<string, GameUnit>;
   skills: Map<string, GameSkill>;
-  localization: Record<string, string>;
 }> {
   try {
-    const metadata = await withRetry(() =>
-      callComlink<{
-        latestGamedataVersion: string;
-        latestLocalizationBundleVersion: string;
-      }>(env, "/metadata"),
-    );
     const cachedVersion = await env.MMU.get("version");
 
-    if (cachedVersion === metadata.latestGamedataVersion) {
+    if (cachedVersion === latestGamedataVersion) {
       const cachedGameData = await env.MMU.get<CachedGameData>("units", { type: "json" });
       if (cachedGameData) return toGameData(cachedGameData);
     }
@@ -117,7 +94,7 @@ async function getGameData(
         env,
         "/data",
         {
-          version: metadata.latestGamedataVersion,
+          version: latestGamedataVersion,
           includePveUnits: false,
           items: String(Number(itemIds.units) + Number(itemIds.skill)),
         },
@@ -132,22 +109,14 @@ async function getGameData(
         if (!playerUnit) return false;
         return unit.combatType !== 2;
       }) ?? [];
-    const localizationBundle = await withRetry(() =>
-      callComlink<Record<string, unknown>>(
-        env,
-        "/localization",
-        { id: `${metadata.latestLocalizationBundleVersion}:ENG_US` },
-        { unzip: true },
-      ),
-    );
+
     const refreshedGameData: CachedGameData = {
       units: gameData.units ?? [],
       skills: gameData.skill ?? [],
-      localization: parseLocalization(localizationBundle["Loc_ENG_US.txt"]),
     };
 
     await env.MMU.put("units", JSON.stringify(refreshedGameData));
-    await env.MMU.put("version", metadata.latestGamedataVersion);
+    await env.MMU.put("version", latestGamedataVersion);
 
     return toGameData(refreshedGameData);
   } catch (error) {
@@ -251,7 +220,9 @@ const onRequestPost: PagesFunction<ComlinkEnvironment> = async (context) => {
 
   try {
     const playerData = await withRetry(() => callComlink<PlayerData>(env, "/player", { allyCode }));
-    const gameData = await getGameData(env, playerData.rosterUnit);
+    const metaData = await getMetaData(env);
+    const gameData = await getGameData(metaData.latestGamedataVersion, env, playerData.rosterUnit);
+    const localization = await getLocalization(metaData.latestLocalizationBundleVersion, env);
     playerData.rosterUnit = playerData.rosterUnit.filter((unit) => {
       const gameUnit = gameData.units.get(unit.definitionId);
       if (gameUnit === undefined) return false;
@@ -264,7 +235,7 @@ const onRequestPost: PagesFunction<ComlinkEnvironment> = async (context) => {
         unit,
         gameData.units.get(unit.definitionId),
         gameData.skills,
-        gameData.localization,
+        localization,
       );
     });
     const unitSummary = units.reduce<ResponseUnitSummary>(
