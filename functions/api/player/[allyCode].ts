@@ -156,8 +156,8 @@ function resolveUnitSkills(
           omicronArea,
         },
         name: skill.nameKey ? localization[skill.nameKey] || skill.nameKey : skillId,
-        hasZeta: isZeta && zetaTier >= 0 && currentTier >= zetaTier + 1,
-        hasOmicron: omicronArea !== null && omicronTier >= 0 && currentTier >= omicronTier + 1,
+        hasZeta: isZeta && zetaTier >= 0 && currentTier >= zetaTier,
+        hasOmicron: omicronArea !== null && omicronTier >= 0 && currentTier >= omicronTier,
         omicronArea,
       },
     ];
@@ -230,7 +230,6 @@ const onRequestPost: PagesFunction<ComlinkEnvironment> = async (context) => {
     });
 
     const units = playerData.rosterUnit.map((unit) => {
-      const baseId = unit.definitionId.split(":")[0];
       return resolveUnitSkills(
         unit,
         gameData.units.get(unit.definitionId),
