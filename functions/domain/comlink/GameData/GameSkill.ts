@@ -1,4 +1,5 @@
 interface GameSkill {
+  abilityReference: string;
   id: string;
   nameKey?: string;
   isZeta?: boolean;

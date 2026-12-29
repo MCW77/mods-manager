@@ -1,65 +1,13 @@
 import { ComlinkEnvironment } from "../../domain/comlink/ComlinkEnvironment";
-import { callComlink, callStats, withRetry } from "../../domain/comlink/comlinkFetch";
+import { callComlink, withRetry } from "../../domain/comlink/comlinkFetch";
 import { itemIds } from "../../domain/comlink/ItemIds";
 import type { ResolvedPlayerUnit } from "../../domain/comlink/PlayerData/ResolvedPlayerUnit";
-import type { ResponseUnitSummary } from "../../domain/Response/ResponseUnitSummary";
 import type { GameSkill } from "../../domain/comlink/GameData/GameSkill";
 import type { SkillsAndUnitsGameData } from "../../domain/comlink/GameData/SkillsAndUnitsGameData";
 import type { GameUnit } from "../../domain/comlink/GameData/GameUnit";
 import type { PlayerData } from "../../domain/comlink/PlayerData/PlayerData";
-import type { CalculatedPlayerUnit, PlayerUnit } from "../../domain/comlink/PlayerData/PlayerUnit";
-import { getLocalization } from "../../domain/comlink/GameData/LocalizationGameData";
+import type { PlayerUnit } from "../../domain/comlink/PlayerData/PlayerUnit";
 import { getMetaData } from "../../domain/comlink/MetaData";
-
-const omicronAreaByMode: Record<string, string> = {
-  "1": "All",
-  "2": "PvE",
-  "3": "PvP",
-  "4": "Guild Raid",
-  "5": "Territory Battle",
-  "6": "Territory Battle",
-  "7": "Territory Battle",
-  "8": "Territory War",
-  "9": "Grand Arena",
-  "10": "War",
-  "11": "Conquest",
-  "12": "Galactic Challenge",
-  "13": "PvE Event",
-  "14": "Grand Arena 3v3",
-  "15": "Grand Arena 5v5",
-  "16": "Galactic Challenge 3v3",
-  "17": "Galactic Challenge 5v5",
-  ALL_OMICRON: "All",
-  PVE_OMICRON: "PvE",
-  PVP_OMICRON: "PvP",
-  GUILD_RAID_OMICRON: "Guild Raid",
-  TERRITORY_STRIKE_OMICRON: "Territory Battle",
-  TERRITORY_COVERT_OMICRON: "Territory Battle",
-  TERRITORY_BATTLE_BOTH_OMICRON: "Territory Battle",
-  TERRITORY_WAR_OMICRON: "Territory War",
-  TERRITORY_TOURNAMENT_OMICRON: "Grand Arena",
-  WAR_OMICRON: "War",
-  CONQUEST_OMICRON: "Conquest",
-  GALACTIC_CHALLENGE_OMICRON: "Galactic Challenge",
-  PVE_EVENT_OMICRON: "PvE Event",
-  TERRITORY_TOURNAMENT_3_OMICRON: "Grand Arena 3v3",
-  TERRITORY_TOURNAMENT_5_OMICRON: "Grand Arena 5v5",
-  GALACTIC_CHALLENGE_3_OMICRON: "Galactic Challenge 3v3",
-  GALACTIC_CHALLENGE_5_OMICRON: "Galactic Challenge 5v5",
-};
-
-function getOmicronArea(omicronMode?: number | string): string | null {
-  if (
-    omicronMode === undefined ||
-    omicronMode === 0 ||
-    omicronMode === "0" ||
-    omicronMode === "OmicronMode_DEFAULT"
-  ) {
-    return null;
-  }
-  const mode = String(omicronMode);
-  return omicronAreaByMode[mode] ?? mode;
-}
 
 interface CachedGameData {
   units: GameUnit[];
@@ -130,56 +78,28 @@ async function getGameData(
 }
 
 function resolveUnitSkills(
-  unit: PlayerUnit,
-  unitDefinition: GameUnit | undefined,
+  playerUnit: PlayerUnit,
   skillsById: Map<string, GameSkill>,
-  localization: Record<string, string>,
 ): ResolvedPlayerUnit {
-  const rosterTiers = new Map((unit.skill ?? []).map((skill) => [skill.id, skill.tier]));
-  const abilities = (unitDefinition?.skillReference ?? []).flatMap(({ skillId }) => {
-    const skill = skillsById.get(skillId);
-    if (!skill) return [];
+  const omis: string[] = [];
+  const zetas: string[] = [];
+  for (const skill of playerUnit.skill ?? []) {
+    const skillData = skillsById.get(skill.id);
+    if (!skillData) continue;
 
-    const isZeta = skill.isZeta === true;
-    const omicronArea = getOmicronArea(skill.omicronMode);
-    const zetaTier = skill.tier?.findIndex((tier) => tier.isZetaTier) ?? -1;
-    const omicronTier = skill.tier?.findIndex((tier) => tier.isOmicronTier) ?? -1;
-    const currentTier = rosterTiers.get(skillId) ?? 1;
-
-    return [
-      {
-        skill: {
-          id: skillId,
-          isZeta,
-          tier: currentTier,
-          tiers: (skill.tier?.length ?? 0) + 1,
-          omicronArea,
-        },
-        name: skill.nameKey ? localization[skill.nameKey] || skill.nameKey : skillId,
-        hasZeta: isZeta && zetaTier >= 0 && currentTier >= zetaTier,
-        hasOmicron: omicronArea !== null && omicronTier >= 0 && currentTier >= omicronTier,
-        omicronArea,
-      },
-    ];
-  });
-
-  const zetas = abilities.filter(({ hasZeta }) => hasZeta).map(({ name }) => name);
-  const omis = abilities.filter(({ hasOmicron }) => hasOmicron).map(({ name }) => name);
-  const countOmicronsInArea = (area: string) =>
-    abilities.filter(({ hasOmicron, omicronArea }) => hasOmicron && omicronArea === area).length;
+    const zetaTier = skillData.tier?.findIndex((tier) => tier.isZetaTier) ?? -1;
+    const omicronTier = skillData.tier?.findIndex((tier) => tier.isOmicronTier) ?? -1;
+    if (zetaTier >= 0 && skill.tier >= zetaTier) {
+      zetas.push(skillData.abilityReference);
+    }
+    if (omicronTier >= 0 && skill.tier >= omicronTier) {
+      omis.push(skillData.abilityReference);
+    }
+  }
 
   return {
-    baseId: unit.definitionId.split(":")[0],
-    cqOmiCount: countOmicronsInArea("Conquest"),
-    gacOmiCount: abilities.filter(
-      ({ hasOmicron, omicronArea }) => hasOmicron && omicronArea?.startsWith("Grand Arena"),
-    ).length,
-    omiCount: omis.length,
+    baseId: playerUnit.definitionId.split(":")[0],
     omis: omis.length > 0 ? omis : null,
-    skills: abilities.map(({ skill }) => skill),
-    tbOmiCount: countOmicronsInArea("Territory Battle"),
-    twOmiCount: countOmicronsInArea("Territory War"),
-    zetaCount: zetas.length,
     zetas: zetas.length > 0 ? zetas : null,
   };
 }
@@ -222,7 +142,6 @@ const onRequestPost: PagesFunction<ComlinkEnvironment> = async (context) => {
     const playerData = await withRetry(() => callComlink<PlayerData>(env, "/player", { allyCode }));
     const metaData = await getMetaData(env);
     const gameData = await getGameData(metaData.latestGamedataVersion, env, playerData.rosterUnit);
-    const localization = await getLocalization(metaData.latestLocalizationBundleVersion, env);
     playerData.rosterUnit = playerData.rosterUnit.filter((unit) => {
       const gameUnit = gameData.units.get(unit.definitionId);
       if (gameUnit === undefined) return false;
@@ -230,42 +149,15 @@ const onRequestPost: PagesFunction<ComlinkEnvironment> = async (context) => {
     });
 
     const units = playerData.rosterUnit.map((unit) => {
-      return resolveUnitSkills(
-        unit,
-        gameData.units.get(unit.definitionId),
-        gameData.skills,
-        localization,
-      );
+      return resolveUnitSkills(unit, gameData.skills);
     });
-    const unitSummary = units.reduce<ResponseUnitSummary>(
-      (summary, unit) => ({
-        zetaCount: summary.zetaCount + unit.zetaCount,
-        omiCount: summary.omiCount + unit.omiCount,
-        twOmiCount: summary.twOmiCount + unit.twOmiCount,
-        gacOmiCount: summary.gacOmiCount + unit.gacOmiCount,
-        tbOmiCount: summary.tbOmiCount + unit.tbOmiCount,
-        cqOmiCount: summary.cqOmiCount + unit.cqOmiCount,
-      }),
-      { zetaCount: 0, omiCount: 0, twOmiCount: 0, gacOmiCount: 0, tbOmiCount: 0, cqOmiCount: 0 },
-    );
 
     const unitDataByBaseId = new Map(units.map((unit) => [unit.baseId, unit]));
-    /*
-    const calculatedRoster = await withRetry(() =>
-      callStats<CalculatedPlayerUnit[]>(env, playerData.rosterUnit),
-    );
-*/
     const roster = playerData.rosterUnit.map((unit) => {
       const baseId = unit.definitionId.split(":")[0];
       const unitData = unitDataByBaseId.get(baseId);
       return {
-        ...unit,
-        zetaCount: unitData?.zetaCount ?? 0,
-        omiCount: unitData?.omiCount ?? 0,
-        twOmiCount: unitData?.twOmiCount ?? 0,
-        gacOmiCount: unitData?.gacOmiCount ?? 0,
-        tbOmiCount: unitData?.tbOmiCount ?? 0,
-        cqOmiCount: unitData?.cqOmiCount ?? 0,
+        baseId,
         zetas: unitData?.zetas ?? null,
         omis: unitData?.omis ?? null,
       };
@@ -278,8 +170,7 @@ const onRequestPost: PagesFunction<ComlinkEnvironment> = async (context) => {
         allyCode: playerData.allyCode,
         guildName: playerData.guildName,
         roster,
-        summary: unitSummary,
-        datacron: playerData.datacron,
+        datacrons: playerData.datacron,
       }),
       {
         status: 200,
