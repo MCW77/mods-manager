@@ -72,7 +72,7 @@ async function getGameData(
     if (error instanceof Error) {
       errorMessage = error.message;
     }
-    console.error(errorMessage, error);
+    console.log(errorMessage, error);
     throw new Error("Failed to fetch game data: " + errorMessage, { cause: error });
   }
 }
