@@ -136,16 +136,16 @@ const onRequestPost: PagesFunction<ComlinkEnvironment> = async (context) => {
   const cacheKey = new Request(request.url, request);
   let cachedResponse = await cache.match(cacheKey);
   if (cachedResponse) {
-    console.log("Returning cached response for allyCode:", allyCode);
+    console.log("Returning cached response:");
     return cachedResponse;
   }
-  console.log("No cached response found for allyCode:", allyCode);
+  console.log("No cached response found:");
 
   try {
     const playerData = await withRetry(() => callComlink<PlayerData>(env, "/player", { allyCode }));
-    console.log("Fetched player data for allyCode:", allyCode, playerData);
+    console.log("Fetched player data:", playerData.name);
     const metaData = await getMetaData(env);
-    console.log("Fetched meta data for allyCode:", allyCode, metaData);
+    console.log("Fetched meta data:", metaData);
     const gameData = await getGameData(metaData.latestGamedataVersion, env, playerData.rosterUnit);
     console.log("Gamedata retrieved");
     playerData.rosterUnit = playerData.rosterUnit.filter((unit) => {
@@ -153,11 +153,11 @@ const onRequestPost: PagesFunction<ComlinkEnvironment> = async (context) => {
       if (gameUnit === undefined) return false;
       return gameUnit.combatType !== 2;
     });
-    console.log("Filtered roster for allyCode:", allyCode, playerData.rosterUnit);
+    console.log("Filtered roster:");
     const units = playerData.rosterUnit.map((unit) => {
       return resolveUnitSkills(unit, gameData.skills);
     });
-    console.log("Resolved unit skills for allyCode:", allyCode, units);
+    console.log("Resolved unit skills:", units[0].baseId);
     const unitDataByBaseId = new Map(units.map((unit) => [unit.baseId, unit]));
     const roster = playerData.rosterUnit.map((unit) => {
       const baseId = unit.definitionId.split(":")[0];
@@ -168,7 +168,7 @@ const onRequestPost: PagesFunction<ComlinkEnvironment> = async (context) => {
         omis: unitData?.omis ?? null,
       };
     });
-    console.log("Final roster for allyCode:", allyCode, roster);
+    console.log("Sending response:");
 
     // 6. Antwort für 10 Minuten (600 Sekunden) im Cloudflare-Cache speichern
     const response = new Response(
