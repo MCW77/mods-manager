@@ -112,6 +112,7 @@ const corsHeaders = {
 const onRequestPost: PagesFunction<ComlinkEnvironment> = async (context) => {
   const { request, env, params } = context;
 
+  console.log("Received request for allyCode:", params.allyCode);
   // 1. CORS / Origin-Check (Blockiert fremde Webseiten)
   const origin = request.headers.get("Origin");
   if (origin && origin !== env.ALLOWED_ORIGIN) {
@@ -129,29 +130,34 @@ const onRequestPost: PagesFunction<ComlinkEnvironment> = async (context) => {
       headers: { "Content-Type": "application/json" },
     });
   }
-
+  console.log("Valid allyCode:", allyCode);
   // 3. Cloudflare Edge-Cache prüfen (schont dein Railway $1-Budget)
   const cache = await caches.open("swgoh-player-cache");
   const cacheKey = new Request(request.url, request);
   let cachedResponse = await cache.match(cacheKey);
   if (cachedResponse) {
+    console.log("Returning cached response for allyCode:", allyCode);
     return cachedResponse;
   }
+  console.log("No cached response found for allyCode:", allyCode);
 
   try {
     const playerData = await withRetry(() => callComlink<PlayerData>(env, "/player", { allyCode }));
+    console.log("Fetched player data for allyCode:", allyCode, playerData);
     const metaData = await getMetaData(env);
+    console.log("Fetched meta data for allyCode:", allyCode, metaData);
     const gameData = await getGameData(metaData.latestGamedataVersion, env, playerData.rosterUnit);
+    console.log("Gamedata retrieved");
     playerData.rosterUnit = playerData.rosterUnit.filter((unit) => {
       const gameUnit = gameData.units.get(unit.definitionId);
       if (gameUnit === undefined) return false;
       return gameUnit.combatType !== 2;
     });
-
+    console.log("Filtered roster for allyCode:", allyCode, playerData.rosterUnit);
     const units = playerData.rosterUnit.map((unit) => {
       return resolveUnitSkills(unit, gameData.skills);
     });
-
+    console.log("Resolved unit skills for allyCode:", allyCode, units);
     const unitDataByBaseId = new Map(units.map((unit) => [unit.baseId, unit]));
     const roster = playerData.rosterUnit.map((unit) => {
       const baseId = unit.definitionId.split(":")[0];
@@ -162,6 +168,7 @@ const onRequestPost: PagesFunction<ComlinkEnvironment> = async (context) => {
         omis: unitData?.omis ?? null,
       };
     });
+    console.log("Final roster for allyCode:", allyCode, roster);
 
     // 6. Antwort für 10 Minuten (600 Sekunden) im Cloudflare-Cache speichern
     const response = new Response(
@@ -189,7 +196,7 @@ const onRequestPost: PagesFunction<ComlinkEnvironment> = async (context) => {
     if (err instanceof Error) {
       errorMessage = err.message;
     }
-
+    console.error("Error fetching SWGOH data for allyCode:", allyCode, errorMessage);
     return new Response(
       JSON.stringify({ error: "Failed to fetch SWGOH data", details: errorMessage }),
       {
@@ -202,6 +209,7 @@ const onRequestPost: PagesFunction<ComlinkEnvironment> = async (context) => {
 
 const onRequestOptions: PagesFunction<ComlinkEnvironment> = async (context) => {
   const { env } = context;
+  console.log("Received OPTIONS request");
   return new Response(null, {
     status: 204,
     headers: {
