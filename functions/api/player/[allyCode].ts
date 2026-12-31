@@ -30,13 +30,21 @@ async function getGameData(
   skills: Map<string, GameSkill>;
 }> {
   try {
+    console.log("Fetching game data for version:", latestGamedataVersion);
+    console.log("Get cached version from KV");
     const cachedVersion = await env.MMU.get("version");
+    console.log("Cached version:", cachedVersion);
 
     if (cachedVersion === latestGamedataVersion) {
+      console.log("Cached version matches latest version. Fetching cached game data.");
       const cachedGameData = await env.MMU.get<CachedGameData>("units", { type: "json" });
+      console.log("Cached game data retrieved:", cachedGameData ? "Found" : "Not found");
       if (cachedGameData) return toGameData(cachedGameData);
     }
 
+    console.log(
+      "Cached version does not match latest version or no cached data found. Fetching new game data.",
+    );
     const gameData = await withRetry(() =>
       callComlink<SkillsAndUnitsGameData>(
         env,
@@ -49,6 +57,7 @@ async function getGameData(
         { enums: false },
       ),
     );
+    console.log("Fetched game data:");
     gameData.units =
       gameData.units?.filter((unit) => {
         const playerUnit = playersRosterUnits.find(
@@ -58,12 +67,14 @@ async function getGameData(
         return unit.combatType !== 2;
       }) ?? [];
 
+    console.log("Filtered out ships");
     const refreshedGameData: CachedGameData = {
       units: gameData.units ?? [],
       skills: gameData.skill ?? [],
     };
-
+    console.log("Storing refreshed game data in KV");
     await env.MMU.put("units", JSON.stringify(refreshedGameData));
+    console.log("Storing latest game data version in KV");
     await env.MMU.put("version", latestGamedataVersion);
 
     return toGameData(refreshedGameData);
