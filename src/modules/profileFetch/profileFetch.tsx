@@ -61,7 +61,15 @@ function updateTarget(characterId: string, newTarget: OptimizationPlan) {
 }
 type FetchedComlinkProfile = {
   allycode: string;
-} & Record<string, unknown>;
+  datacrons: unknown;
+  guildName: string;
+  name: string;
+  roster: {
+    baseId: string;
+    zetas: string[] | null;
+    omis: string[] | null;
+  }[];
+};
 
 async function fetchComlinkProfile(allycode: string): Promise<FetchedComlinkProfile> {
   // 1. URL zusammenbauen (mit ?version=..., falls bereits Daten vorhanden sind)
@@ -88,10 +96,7 @@ async function fetchComlinkProfile(allycode: string): Promise<FetchedComlinkProf
 
     // 5. Fall B: 200 OK -> Neue Daten liegen vor
     const freshData = await response.json();
-    return {
-      allycode,
-      data: freshData, // Enthält: { version, datacronSet, datacronTemplate, affixes }
-    };
+    return freshData as FetchedComlinkProfile;
   } finally {
     clearTimeout(timeoutId);
   }
@@ -190,7 +195,6 @@ export async function refreshPlayerData(
       fetchComlinkProfile(cleanedAllycode),
     ]);
 
-    console.log(comlinkProfile);
     // Process all of the data that's been collected
 
     // If we used a HotUtils session, then the mods returned are all the mods a player has.
@@ -199,6 +203,7 @@ export async function refreshPlayerData(
       cleanedAllycode,
       profile,
       fullProfile,
+      comlinkProfile,
       keepOldMods && !(useSession && sessionId),
     );
     // Show the success and/or error messages
@@ -307,6 +312,7 @@ function updatePlayerData(
   newAllycode: string,
   profile: FetchedGIMOProfile,
   fullProfile: FetchedFullGIMOProfile,
+  comlinkProfile: FetchedComlinkProfile,
   keepOldMods: boolean,
 ): void {
   try {
@@ -319,12 +325,10 @@ function updatePlayerData(
       const characterById$ = roster$.characterByIdByAllycode[newAllycode].characterById;
       let omis: string[] = [];
       let zetas: string[] = [];
-      if (fullProfile?.units?.units) {
-        const fullUnit = fullProfile.units.units.find((unit) => unit.baseId === characterId);
-        if (fullUnit) {
-          omis = fullUnit.omis === null ? [] : fullUnit.omis;
-          zetas = fullUnit.zetas === null ? [] : fullUnit.zetas;
-        }
+      const rosterUnit = comlinkProfile.roster.find((unit) => unit.baseId === characterId);
+      if (rosterUnit) {
+        omis = rosterUnit.omis === null ? [] : rosterUnit.omis;
+        zetas = rosterUnit.zetas === null ? [] : rosterUnit.zetas;
       }
       if (Object.hasOwn(characterById$.peek(), characterId)) {
         characterById$[characterId].playerValues.set(playerValues);
