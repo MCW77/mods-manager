@@ -7,7 +7,7 @@ import type { SkillsAndUnitsGameData } from "../../domain/comlink/GameData/Skill
 import type { GameUnit } from "../../domain/comlink/GameData/GameUnit";
 import type { PlayerData } from "../../domain/comlink/PlayerData/PlayerData";
 import type { PlayerUnit } from "../../domain/comlink/PlayerData/PlayerUnit";
-import { getMetaData } from "../../domain/comlink/MetaData";
+import { getMetaData } from "../../domain/comlink/metaData";
 
 interface CachedGameData {
   units: GameUnit[];
