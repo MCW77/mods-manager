@@ -145,7 +145,7 @@ const onRequestPost: PagesFunction<ComlinkEnvironment> = async (context) => {
     const playerData = await withRetry(() => callComlink<PlayerData>(env, "/player", { allyCode }));
     console.log("Fetched player data:", playerData.name);
     const metaData = await getMetaData(env);
-    console.log("Fetched meta data:", metaData);
+    console.log("Fetched meta data:", metaData.latestGamedataVersion);
     const gameData = await getGameData(metaData.latestGamedataVersion, env, playerData.rosterUnit);
     console.log("Gamedata retrieved");
     playerData.rosterUnit = playerData.rosterUnit.filter((unit) => {
